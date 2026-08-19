@@ -35,11 +35,13 @@ function AboutPage() {
 
       <section className="container-page py-16">
         <div className="grid items-start gap-10 rounded-3xl border border-border bg-card p-8 shadow-soft md:grid-cols-[280px_1fr] md:p-12">
-          <div className="bg-hero-glow flex aspect-square items-center justify-center rounded-2xl border border-border">
-            <span className="px-6 text-center text-sm text-muted-foreground">
-              Emplacement pour la photo professionnelle
-            </span>
-          </div>
+          <img
+            src={founderPhoto.url}
+            alt="Portrait de Mamadou Mbacke NIANE, pharmacien et initiateur du projet SPIS"
+            width={979}
+            height={1000}
+            className="aspect-square w-full rounded-2xl border border-border object-cover shadow-soft"
+          />
           <div>
             <h2 className="text-3xl font-extrabold">Mamadou Mbacke NIANE</h2>
             <p className="mt-2 text-muted-foreground">Pharmacien — Initiateur du projet</p>
