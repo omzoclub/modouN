@@ -4,13 +4,14 @@ import { useState } from "react";
 
 import { NoticeVideoPlayer } from "@/components/notice/NoticeVideoPlayer";
 import { Button } from "@/components/ui/button";
-import { LANGUAGES, findDemoMedicine, type LangCode } from "@/lib/demo-data";
+import { getPublicNotice, recordScan } from "@/lib/public-notice.functions";
+import { LANGUAGES, NOTICE_SECTIONS, type LangCode } from "@/lib/notice-shared";
 
 export const Route = createFileRoute("/m/$token")({
-  loader: ({ params }) => {
-    const medicine = findDemoMedicine(params.token);
-    if (!medicine) throw notFound();
-    return { medicine };
+  loader: async ({ params }) => {
+    const result = await getPublicNotice({ data: { token: params.token } });
+    if (!result) throw notFound();
+    return result;
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -59,11 +60,16 @@ function NoticeNotFound() {
 }
 
 function PublicNoticePage() {
-  const { medicine } = Route.useLoaderData();
+  const { medicine, notices } = Route.useLoaderData();
   const [lang, setLang] = useState<LangCode | null>(null);
 
-  const available = medicine.contents.map((c) => c.language);
-  const content = medicine.contents.find((c) => c.language === lang);
+  const available = notices.map((n) => n.language as LangCode);
+  const content = notices.find((n) => n.language === lang);
+
+  function selectLanguage(code: LangCode) {
+    setLang(code);
+    void recordScan({ data: { medicineId: medicine.id, language: code } }).catch(() => {});
+  }
 
   return (
     <div className="min-h-screen bg-surface pb-16">
@@ -78,21 +84,19 @@ function PublicNoticePage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-5">
-        {/* Identité du médicament */}
         <section className="animate-fade-up pt-8">
           <div className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-border bg-card shadow-soft">
             <Pill className="size-14 text-primary/25" />
           </div>
           <h1 className="mt-6 text-3xl font-extrabold">{medicine.name}</h1>
           <p className="mt-1 text-muted-foreground">
-            {medicine.genericName} · {medicine.dosage} · {medicine.form}
+            {medicine.generic_name} · {medicine.dosage} · {medicine.form}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {medicine.presentation} — Réf. {medicine.reference}
           </p>
         </section>
 
-        {/* Choix de la langue */}
         <section className="mt-8">
           <h2 className="text-lg font-bold">Choisissez votre langue</h2>
           <div className="mt-4 grid gap-3">
@@ -102,7 +106,7 @@ function PublicNoticePage() {
                 <button
                   key={l.code}
                   type="button"
-                  onClick={() => setLang(l.code)}
+                  onClick={() => selectLanguage(l.code)}
                   aria-pressed={isActive}
                   className={`flex items-center justify-between rounded-2xl border px-5 py-4 text-left transition-all ${
                     isActive
@@ -125,30 +129,39 @@ function PublicNoticePage() {
           </div>
         </section>
 
-        {/* Contenu de la langue sélectionnée */}
         {lang ? (
           <section className="animate-fade-up mt-10">
-            {content?.videoUrl ? (
+            {content?.video_url ? (
               <>
                 <h2 className="text-lg font-bold">Notice vidéo</h2>
                 <div className="mt-4">
-                  {/* Une seule vidéo est chargée : celle de la langue sélectionnée. */}
-                  <NoticeVideoPlayer src={content.videoUrl} />
+                  <NoticeVideoPlayer src={content.video_url} />
                 </div>
               </>
             ) : (
               <div className="rounded-2xl border border-border bg-card p-6">
                 <p className="font-semibold">
-                  Cette notice n'est pas encore disponible dans cette langue.
+                  {content
+                    ? "Aucune vidéo n'est disponible pour cette langue."
+                    : "Cette notice n'est pas encore disponible dans cette langue."}
                 </p>
-                <p className="mt-2 text-sm text-muted-foreground">Langues disponibles :</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {LANGUAGES.filter((l) => available.includes(l.code)).map((l) => (
-                    <Button key={l.code} variant="outline" size="sm" onClick={() => setLang(l.code)}>
-                      {l.flag} {l.label}
-                    </Button>
-                  ))}
-                </div>
+                {available.length > 0 ? (
+                  <>
+                    <p className="mt-2 text-sm text-muted-foreground">Langues disponibles :</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {LANGUAGES.filter((l) => available.includes(l.code)).map((l) => (
+                        <Button
+                          key={l.code}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => selectLanguage(l.code)}
+                        >
+                          {l.flag} {l.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
               </div>
             )}
 
@@ -156,25 +169,19 @@ function PublicNoticePage() {
               <div className="mt-8">
                 <h2 className="text-lg font-bold">Informations essentielles</h2>
                 <dl className="mt-4 space-y-4">
-                  {(
-                    [
-                      ["Description", content.description],
-                      ["Indications", content.indications],
-                      ["Mode d'utilisation", content.usage],
-                      ["Posologie", content.posology],
-                      ["Contre-indications", content.contraindications],
-                      ["Précautions", content.precautions],
-                      ["Effets indésirables", content.sideEffects],
-                      ["Conservation", content.storage],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <div key={label} className="rounded-2xl border border-border bg-card p-5">
-                      <dt className="text-sm font-bold">{label}</dt>
-                      <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
+                  {NOTICE_SECTIONS.filter((s) => String(content[s.key as keyof typeof content] ?? "")).map(
+                    (section) => (
+                      <div
+                        key={String(section.key)}
+                        className="rounded-2xl border border-border bg-card p-5"
+                      >
+                        <dt className="text-sm font-bold">{section.label}</dt>
+                        <dd className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                          {String(content[section.key as keyof typeof content] ?? "")}
+                        </dd>
+                      </div>
+                    ),
+                  )}
                 </dl>
               </div>
             ) : null}
@@ -184,9 +191,9 @@ function PublicNoticePage() {
         <div className="mt-10 flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" />
           <p>
-            ⚠️ Cette information ne remplace pas l'avis d'un professionnel de santé. Contenus de
-            démonstration : les contenus publiés doivent être vérifiés et validés conformément au
-            processus réglementaire applicable.
+            ⚠️ Cette information ne remplace pas l'avis d'un professionnel de santé. Les contenus
+            publiés doivent être vérifiés et validés conformément au processus réglementaire
+            applicable.
           </p>
         </div>
 
