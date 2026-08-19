@@ -9,50 +9,267 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteAProposRouteImport } from './routes/_site/a-propos'
+import { Route as SiteConditionsRouteImport } from './routes/_site/conditions'
+import { Route as SiteConfidentialiteRouteImport } from './routes/_site/confidentialite'
+import { Route as SiteContactRouteImport } from './routes/_site/contact'
+import { Route as SiteFaqRouteImport } from './routes/_site/faq'
+import { Route as SiteFonctionnementRouteImport } from './routes/_site/fonctionnement'
+import { Route as SiteProfessionnelsRouteImport } from './routes/_site/professionnels'
+import { Route as SiteProjetRouteImport } from './routes/_site/projet'
+import { Route as MTokenRouteImport } from './routes/m.$token'
 
-const IndexRoute = IndexRouteImport.update({
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteAProposRoute = SiteAProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteConditionsRoute = SiteConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteConfidentialiteRoute = SiteConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactRoute = SiteContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteFaqRoute = SiteFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteFonctionnementRoute = SiteFonctionnementRouteImport.update({
+  id: '/fonctionnement',
+  path: '/fonctionnement',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteProfessionnelsRoute = SiteProfessionnelsRouteImport.update({
+  id: '/professionnels',
+  path: '/professionnels',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteProjetRoute = SiteProjetRouteImport.update({
+  id: '/projet',
+  path: '/projet',
+  getParentRoute: () => SiteRoute,
+} as any)
+const MTokenRoute = MTokenRouteImport.update({
+  id: '/m/$token',
+  path: '/m/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SiteIndexRoute
+  '/a-propos': typeof SiteAProposRoute
+  '/conditions': typeof SiteConditionsRoute
+  '/confidentialite': typeof SiteConfidentialiteRoute
+  '/contact': typeof SiteContactRoute
+  '/faq': typeof SiteFaqRoute
+  '/fonctionnement': typeof SiteFonctionnementRoute
+  '/professionnels': typeof SiteProfessionnelsRoute
+  '/projet': typeof SiteProjetRoute
+  '/m/$token': typeof MTokenRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/a-propos': typeof SiteAProposRoute
+  '/conditions': typeof SiteConditionsRoute
+  '/confidentialite': typeof SiteConfidentialiteRoute
+  '/contact': typeof SiteContactRoute
+  '/faq': typeof SiteFaqRoute
+  '/fonctionnement': typeof SiteFonctionnementRoute
+  '/professionnels': typeof SiteProfessionnelsRoute
+  '/projet': typeof SiteProjetRoute
+  '/m/$token': typeof MTokenRoute
+  '/': typeof SiteIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_site': typeof SiteRouteWithChildren
+  '/_site/a-propos': typeof SiteAProposRoute
+  '/_site/conditions': typeof SiteConditionsRoute
+  '/_site/confidentialite': typeof SiteConfidentialiteRoute
+  '/_site/contact': typeof SiteContactRoute
+  '/_site/faq': typeof SiteFaqRoute
+  '/_site/fonctionnement': typeof SiteFonctionnementRoute
+  '/_site/professionnels': typeof SiteProfessionnelsRoute
+  '/_site/projet': typeof SiteProjetRoute
+  '/m/$token': typeof MTokenRoute
+  '/_site/': typeof SiteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/a-propos'
+    | '/conditions'
+    | '/confidentialite'
+    | '/contact'
+    | '/faq'
+    | '/fonctionnement'
+    | '/professionnels'
+    | '/projet'
+    | '/m/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/a-propos'
+    | '/conditions'
+    | '/confidentialite'
+    | '/contact'
+    | '/faq'
+    | '/fonctionnement'
+    | '/professionnels'
+    | '/projet'
+    | '/m/$token'
+    | '/'
+  id:
+    | '__root__'
+    | '/_site'
+    | '/_site/a-propos'
+    | '/_site/conditions'
+    | '/_site/confidentialite'
+    | '/_site/contact'
+    | '/_site/faq'
+    | '/_site/fonctionnement'
+    | '/_site/professionnels'
+    | '/_site/projet'
+    | '/m/$token'
+    | '/_site/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  SiteRoute: typeof SiteRouteWithChildren
+  MTokenRoute: typeof MTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/a-propos': {
+      id: '/_site/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof SiteAProposRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/conditions': {
+      id: '/_site/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof SiteConditionsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/confidentialite': {
+      id: '/_site/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof SiteConfidentialiteRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/contact': {
+      id: '/_site/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof SiteContactRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/faq': {
+      id: '/_site/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof SiteFaqRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/fonctionnement': {
+      id: '/_site/fonctionnement'
+      path: '/fonctionnement'
+      fullPath: '/fonctionnement'
+      preLoaderRoute: typeof SiteFonctionnementRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/professionnels': {
+      id: '/_site/professionnels'
+      path: '/professionnels'
+      fullPath: '/professionnels'
+      preLoaderRoute: typeof SiteProfessionnelsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/projet': {
+      id: '/_site/projet'
+      path: '/projet'
+      fullPath: '/projet'
+      preLoaderRoute: typeof SiteProjetRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/m/$token': {
+      id: '/m/$token'
+      path: '/m/$token'
+      fullPath: '/m/$token'
+      preLoaderRoute: typeof MTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface SiteRouteChildren {
+  SiteAProposRoute: typeof SiteAProposRoute
+  SiteConditionsRoute: typeof SiteConditionsRoute
+  SiteConfidentialiteRoute: typeof SiteConfidentialiteRoute
+  SiteContactRoute: typeof SiteContactRoute
+  SiteFaqRoute: typeof SiteFaqRoute
+  SiteFonctionnementRoute: typeof SiteFonctionnementRoute
+  SiteProfessionnelsRoute: typeof SiteProfessionnelsRoute
+  SiteProjetRoute: typeof SiteProjetRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteAProposRoute: SiteAProposRoute,
+  SiteConditionsRoute: SiteConditionsRoute,
+  SiteConfidentialiteRoute: SiteConfidentialiteRoute,
+  SiteContactRoute: SiteContactRoute,
+  SiteFaqRoute: SiteFaqRoute,
+  SiteFonctionnementRoute: SiteFonctionnementRoute,
+  SiteProfessionnelsRoute: SiteProfessionnelsRoute,
+  SiteProjetRoute: SiteProjetRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  SiteRoute: SiteRouteWithChildren,
+  MTokenRoute: MTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
