@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/", label: "Accueil" },
@@ -16,6 +17,16 @@ const NAV = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) =>
+      setSignedIn(!!session),
+    );
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-lg">
@@ -47,9 +58,15 @@ export function SiteHeader() {
           <Button asChild variant="ghost" size="sm">
             <Link to="/contact">Contact</Link>
           </Button>
-          <Button asChild size="sm">
-            <Link to="/professionnels">Espace professionnel</Link>
-          </Button>
+          {signedIn ? (
+            <Button asChild size="sm">
+              <Link to="/dashboard">Mon tableau de bord</Link>
+            </Button>
+          ) : (
+            <Button asChild size="sm">
+              <Link to="/auth">Espace professionnel</Link>
+            </Button>
+          )}
         </div>
 
         <Sheet open={open} onOpenChange={setOpen}>
@@ -74,7 +91,11 @@ export function SiteHeader() {
               ))}
             </nav>
             <Button asChild className="mt-6 w-full" onClick={() => setOpen(false)}>
-              <Link to="/professionnels">Espace professionnel</Link>
+              {signedIn ? (
+                <Link to="/dashboard">Mon tableau de bord</Link>
+              ) : (
+                <Link to="/auth">Espace professionnel</Link>
+              )}
             </Button>
           </SheetContent>
         </Sheet>

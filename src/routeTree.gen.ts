@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as SiteRouteImport } from './routes/_site'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAProposRouteImport } from './routes/_site/a-propos'
 import { Route as SiteConditionsRouteImport } from './routes/_site/conditions'
@@ -20,9 +22,23 @@ import { Route as SiteFonctionnementRouteImport } from './routes/_site/fonctionn
 import { Route as SiteProfessionnelsRouteImport } from './routes/_site/professionnels'
 import { Route as SiteProjetRouteImport } from './routes/_site/projet'
 import { Route as MTokenRouteImport } from './routes/m.$token'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
+import { Route as AuthenticatedDashboardStatistiquesRouteImport } from './routes/_authenticated/dashboard.statistiques'
+import { Route as AuthenticatedDashboardMedicamentsIndexRouteImport } from './routes/_authenticated/dashboard.medicaments.index'
+import { Route as AuthenticatedDashboardMedicamentsIdRouteImport } from './routes/_authenticated/dashboard.medicaments.$id'
+import { Route as AuthenticatedDashboardMedicamentsNouveauRouteImport } from './routes/_authenticated/dashboard.medicaments.nouveau'
 
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -75,9 +91,40 @@ const MTokenRoute = MTokenRouteImport.update({
   path: '/m/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/dashboard/',
+    path: '/dashboard/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardStatistiquesRoute =
+  AuthenticatedDashboardStatistiquesRouteImport.update({
+    id: '/dashboard/statistiques',
+    path: '/dashboard/statistiques',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardMedicamentsIndexRoute =
+  AuthenticatedDashboardMedicamentsIndexRouteImport.update({
+    id: '/dashboard/medicaments/',
+    path: '/dashboard/medicaments/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardMedicamentsIdRoute =
+  AuthenticatedDashboardMedicamentsIdRouteImport.update({
+    id: '/dashboard/medicaments/$id',
+    path: '/dashboard/medicaments/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardMedicamentsNouveauRoute =
+  AuthenticatedDashboardMedicamentsNouveauRouteImport.update({
+    id: '/dashboard/medicaments/nouveau',
+    path: '/dashboard/medicaments/nouveau',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
+  '/auth': typeof AuthRoute
   '/a-propos': typeof SiteAProposRoute
   '/conditions': typeof SiteConditionsRoute
   '/confidentialite': typeof SiteConfidentialiteRoute
@@ -87,8 +134,15 @@ export interface FileRoutesByFullPath {
   '/professionnels': typeof SiteProfessionnelsRoute
   '/projet': typeof SiteProjetRoute
   '/m/$token': typeof MTokenRoute
+  '/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
+  '/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
+  '/dashboard/medicaments/': typeof AuthenticatedDashboardMedicamentsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof SiteIndexRoute
+  '/auth': typeof AuthRoute
   '/a-propos': typeof SiteAProposRoute
   '/conditions': typeof SiteConditionsRoute
   '/confidentialite': typeof SiteConfidentialiteRoute
@@ -98,11 +152,17 @@ export interface FileRoutesByTo {
   '/professionnels': typeof SiteProfessionnelsRoute
   '/projet': typeof SiteProjetRoute
   '/m/$token': typeof MTokenRoute
-  '/': typeof SiteIndexRoute
+  '/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
+  '/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
+  '/dashboard/medicaments': typeof AuthenticatedDashboardMedicamentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/_site/a-propos': typeof SiteAProposRoute
   '/_site/conditions': typeof SiteConditionsRoute
   '/_site/confidentialite': typeof SiteConfidentialiteRoute
@@ -113,11 +173,17 @@ export interface FileRoutesById {
   '/_site/projet': typeof SiteProjetRoute
   '/m/$token': typeof MTokenRoute
   '/_site/': typeof SiteIndexRoute
+  '/_authenticated/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
+  '/_authenticated/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
+  '/_authenticated/dashboard/medicaments/': typeof AuthenticatedDashboardMedicamentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/a-propos'
     | '/conditions'
     | '/confidentialite'
@@ -127,8 +193,15 @@ export interface FileRouteTypes {
     | '/professionnels'
     | '/projet'
     | '/m/$token'
+    | '/dashboard/statistiques'
+    | '/dashboard/'
+    | '/dashboard/medicaments/$id'
+    | '/dashboard/medicaments/nouveau'
+    | '/dashboard/medicaments/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
+    | '/auth'
     | '/a-propos'
     | '/conditions'
     | '/confidentialite'
@@ -138,10 +211,16 @@ export interface FileRouteTypes {
     | '/professionnels'
     | '/projet'
     | '/m/$token'
-    | '/'
+    | '/dashboard/statistiques'
+    | '/dashboard'
+    | '/dashboard/medicaments/$id'
+    | '/dashboard/medicaments/nouveau'
+    | '/dashboard/medicaments'
   id:
     | '__root__'
+    | '/_authenticated'
     | '/_site'
+    | '/auth'
     | '/_site/a-propos'
     | '/_site/conditions'
     | '/_site/confidentialite'
@@ -152,20 +231,41 @@ export interface FileRouteTypes {
     | '/_site/projet'
     | '/m/$token'
     | '/_site/'
+    | '/_authenticated/dashboard/statistiques'
+    | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/medicaments/$id'
+    | '/_authenticated/dashboard/medicaments/nouveau'
+    | '/_authenticated/dashboard/medicaments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SiteRoute: typeof SiteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   MTokenRoute: typeof MTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_site': {
       id: '/_site'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/': {
@@ -238,8 +338,66 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/statistiques': {
+      id: '/_authenticated/dashboard/statistiques'
+      path: '/dashboard/statistiques'
+      fullPath: '/dashboard/statistiques'
+      preLoaderRoute: typeof AuthenticatedDashboardStatistiquesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/medicaments/': {
+      id: '/_authenticated/dashboard/medicaments/'
+      path: '/dashboard/medicaments'
+      fullPath: '/dashboard/medicaments/'
+      preLoaderRoute: typeof AuthenticatedDashboardMedicamentsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/medicaments/$id': {
+      id: '/_authenticated/dashboard/medicaments/$id'
+      path: '/dashboard/medicaments/$id'
+      fullPath: '/dashboard/medicaments/$id'
+      preLoaderRoute: typeof AuthenticatedDashboardMedicamentsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/medicaments/nouveau': {
+      id: '/_authenticated/dashboard/medicaments/nouveau'
+      path: '/dashboard/medicaments/nouveau'
+      fullPath: '/dashboard/medicaments/nouveau'
+      preLoaderRoute: typeof AuthenticatedDashboardMedicamentsNouveauRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardStatistiquesRoute: typeof AuthenticatedDashboardStatistiquesRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardMedicamentsIdRoute: typeof AuthenticatedDashboardMedicamentsIdRoute
+  AuthenticatedDashboardMedicamentsNouveauRoute: typeof AuthenticatedDashboardMedicamentsNouveauRoute
+  AuthenticatedDashboardMedicamentsIndexRoute: typeof AuthenticatedDashboardMedicamentsIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardStatistiquesRoute:
+    AuthenticatedDashboardStatistiquesRoute,
+  AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  AuthenticatedDashboardMedicamentsIdRoute:
+    AuthenticatedDashboardMedicamentsIdRoute,
+  AuthenticatedDashboardMedicamentsNouveauRoute:
+    AuthenticatedDashboardMedicamentsNouveauRoute,
+  AuthenticatedDashboardMedicamentsIndexRoute:
+    AuthenticatedDashboardMedicamentsIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface SiteRouteChildren {
   SiteAProposRoute: typeof SiteAProposRoute
@@ -268,7 +426,9 @@ const SiteRouteChildren: SiteRouteChildren = {
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SiteRoute: SiteRouteWithChildren,
+  AuthRoute: AuthRoute,
   MTokenRoute: MTokenRoute,
 }
 export const routeTree = rootRouteImport
