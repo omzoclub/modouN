@@ -6,13 +6,13 @@ import { PageHero } from "@/components/site/PageHero";
 export const Route = createFileRoute("/_site/fonctionnement")({
   head: () => ({
     meta: [
-      { title: "Comment ça marche — NoticeMed" },
+      { title: "Comment ça marche — SPIS" },
       {
         name: "description",
         content:
           "Scannez, accédez, choisissez votre langue et comprenez : le parcours d'accès à une notice médicamenteuse numérique en quatre étapes.",
       },
-      { property: "og:title", content: "Comment fonctionne NoticeMed" },
+      { property: "og:title", content: "Comment fonctionne SPIS" },
       {
         property: "og:description",
         content: "Quatre étapes pour accéder à une notice médicamenteuse en vidéo et en 3 langues.",

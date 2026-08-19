@@ -14,7 +14,7 @@ import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
 export const Route = createFileRoute("/_authenticated/dashboard/medicaments/")({
   head: () => ({
     meta: [
-      { title: "Mes médicaments — Espace professionnel | NoticeMed" },
+      { title: "Mes médicaments — Espace professionnel | SPIS" },
       {
         name: "description",
         content: "Gérez vos fiches médicaments, leurs notices multilingues et leurs QR codes.",

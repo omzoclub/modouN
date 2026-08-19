@@ -11,7 +11,7 @@ export function SiteFooter() {
               <ShieldCheck className="size-5" />
             </span>
             <span className="font-display text-base font-extrabold">
-              Notice<span className="text-primary">Med</span>
+              SP<span className="text-primary">IS</span>
             </span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
@@ -68,7 +68,7 @@ export function SiteFooter() {
 
       <div className="border-t border-border">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} NoticeMed. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} SPIS. Tous droits réservés.</p>
           <p>
             Les contenus médicaux publiés doivent être vérifiés et validés conformément au processus
             réglementaire applicable.

@@ -16,13 +16,13 @@ export const Route = createFileRoute("/m/$token")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Notice introuvable — NoticeMed" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Notice introuvable — SPIS" }, { name: "robots", content: "noindex" }],
       };
     }
     const { medicine } = loaderData;
     return {
       meta: [
-        { title: `${medicine.name} — Notice numérique | NoticeMed` },
+        { title: `${medicine.name} — Notice numérique | SPIS` },
         {
           name: "description",
           content: `Notice numérique multilingue de ${medicine.name} (${medicine.dosage}) : vidéo explicative en français, wolof et anglais.`,
@@ -77,7 +77,7 @@ function PublicNoticePage() {
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-5">
           <Link to="/" className="flex items-center gap-2 text-sm font-semibold">
             <ShieldCheck className="size-4 text-primary" />
-            Notice<span className="text-primary">Med</span>
+            SP<span className="text-primary">IS</span>
           </Link>
           <span className="text-xs text-muted-foreground">Version {medicine.version}</span>
         </div>

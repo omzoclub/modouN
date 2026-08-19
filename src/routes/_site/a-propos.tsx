@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_site/a-propos")({
   head: () => ({
     meta: [
-      { title: "À propos — NoticeMed" },
+      { title: "À propos — SPIS" },
       {
         name: "description",
         content:
-          "NoticeMed est un projet initié par Mamadou Mbacke NIANE, pharmacien, pour rendre l'information médicamenteuse plus accessible.",
+          "SPIS est un projet initié par Mamadou Mbacke NIANE, pharmacien, pour rendre l'information médicamenteuse plus accessible.",
       },
-      { property: "og:title", content: "À propos de NoticeMed" },
+      { property: "og:title", content: "À propos de SPIS" },
       {
         property: "og:description",
         content: "Projet initié par Mamadou Mbacke NIANE, pharmacien.",
@@ -29,7 +29,7 @@ function AboutPage() {
       <PageHero
         eyebrow="À propos"
         title="Un projet porté par un pharmacien"
-        subtitle="NoticeMed est né d'un constat simple : l'information sur les médicaments doit être compréhensible par tous, dans la langue de chacun."
+        subtitle="SPIS est né d'un constat simple : l'information sur les médicaments doit être compréhensible par tous, dans la langue de chacun."
       />
 
       <section className="container-page py-16">

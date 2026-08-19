@@ -22,13 +22,13 @@ import { LANGUAGES } from "@/lib/demo-data";
 export const Route = createFileRoute("/_site/")({
   head: () => ({
     meta: [
-      { title: "NoticeMed — Notices médicamenteuses multilingues par QR code" },
+      { title: "SPIS — Notices médicamenteuses multilingues par QR code" },
       {
         name: "description",
         content:
           "Plateforme numérique de diffusion de notices médicamenteuses validées : QR code unique, vidéo explicative et information disponible en français, wolof et anglais.",
       },
-      { property: "og:title", content: "NoticeMed — L'information sur les médicaments, accessible à tous" },
+      { property: "og:title", content: "SPIS — L'information sur les médicaments, accessible à tous" },
       {
         property: "og:description",
         content:
