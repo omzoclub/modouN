@@ -232,11 +232,13 @@ function HomePage() {
       {/* CRÉATEUR */}
       <section className="container-page pb-20">
         <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-8 shadow-soft md:grid-cols-[280px_1fr] md:p-12">
-          <div className="bg-hero-glow flex aspect-square items-center justify-center rounded-2xl border border-border">
-            <span className="px-6 text-center text-sm text-muted-foreground">
-              Emplacement pour la photo professionnelle
-            </span>
-          </div>
+          <img
+            src={founderPhoto.url}
+            alt="Portrait de Mamadou Mbacke NIANE, pharmacien et initiateur du projet SPIS"
+            width={979}
+            height={1000}
+            className="aspect-square w-full rounded-2xl border border-border object-cover shadow-soft"
+          />
           <div>
             <span className="text-xs font-semibold tracking-wide text-primary uppercase">
               À propos du créateur
