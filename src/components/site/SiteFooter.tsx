@@ -15,8 +15,8 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-            Notices électroniques multilingues — une plateforme de diffusion numérique de
-            l'information médicamenteuse validée.
+            Smart Patient Information System — notices électroniques multilingues, une plateforme de
+            diffusion numérique de l'information médicamenteuse validée.
           </p>
           <p className="mt-4 text-sm font-medium">
             Projet initié par Mamadou Mbacke NIANE, pharmacien.
