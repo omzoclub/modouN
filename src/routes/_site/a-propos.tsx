@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Linkedin } from "lucide-react";
 
+import founderPhoto from "@/assets/mamadou-mbacke-niane.jpg.asset.json";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
 
