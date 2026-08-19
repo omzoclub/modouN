@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_site/professionnels")({
   head: () => ({
     meta: [
-      { title: "Espace professionnel — NoticeMed" },
+      { title: "Espace professionnel — SPIS" },
       {
         name: "description",
         content:
           "Laboratoires, distributeurs et importateurs : centralisez vos informations médicamenteuses, gérez vos contenus multilingues et générez vos QR codes.",
       },
-      { property: "og:title", content: "NoticeMed pour les laboratoires et distributeurs" },
+      { property: "og:title", content: "SPIS pour les laboratoires et distributeurs" },
       {
         property: "og:description",
         content:

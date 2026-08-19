@@ -12,11 +12,11 @@ import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
     meta: [
-      { title: "Vue d'ensemble — Espace professionnel | NoticeMed" },
+      { title: "Vue d'ensemble — Espace professionnel | SPIS" },
       {
         name: "description",
         content:
-          "Suivez vos médicaments, notices multilingues, QR codes et consultations depuis votre tableau de bord NoticeMed.",
+          "Suivez vos médicaments, notices multilingues, QR codes et consultations depuis votre tableau de bord SPIS.",
       },
       { name: "robots", content: "noindex" },
     ],

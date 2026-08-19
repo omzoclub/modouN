@@ -6,13 +6,13 @@ import { PageHero } from "@/components/site/PageHero";
 export const Route = createFileRoute("/_site/conditions")({
   head: () => ({
     meta: [
-      { title: "Conditions d'utilisation — NoticeMed" },
+      { title: "Conditions d'utilisation — SPIS" },
       {
         name: "description",
         content:
-          "Conditions d'utilisation de la plateforme NoticeMed : responsabilités des organisations, validation des contenus et limites d'usage.",
+          "Conditions d'utilisation de la plateforme SPIS : responsabilités des organisations, validation des contenus et limites d'usage.",
       },
-      { property: "og:title", content: "Conditions d'utilisation — NoticeMed" },
+      { property: "og:title", content: "Conditions d'utilisation — SPIS" },
       {
         property: "og:description",
         content: "Règles d'usage de la plateforme de notices électroniques multilingues.",
@@ -29,7 +29,7 @@ function TermsPage() {
       <section className="container-page max-w-3xl space-y-6 py-16 text-sm leading-relaxed text-muted-foreground">
         <h2 className="text-lg font-bold text-foreground">Objet de la plateforme</h2>
         <p>
-          NoticeMed est une plateforme de diffusion numérique, multilingue et accessible de
+          SPIS est une plateforme de diffusion numérique, multilingue et accessible de
           l'information médicamenteuse validée. Elle ne remplace pas automatiquement les notices
           réglementaires papier.
         </p>

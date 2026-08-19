@@ -5,16 +5,16 @@ import { PageHero } from "@/components/site/PageHero";
 export const Route = createFileRoute("/_site/confidentialite")({
   head: () => ({
     meta: [
-      { title: "Confidentialité — NoticeMed" },
+      { title: "Confidentialité — SPIS" },
       {
         name: "description",
         content:
-          "Politique de confidentialité de NoticeMed : données de consultation agrégées, aucune collecte de données personnelles sensibles.",
+          "Politique de confidentialité de SPIS : données de consultation agrégées, aucune collecte de données personnelles sensibles.",
       },
-      { property: "og:title", content: "Confidentialité — NoticeMed" },
+      { property: "og:title", content: "Confidentialité — SPIS" },
       {
         property: "og:description",
-        content: "Comment NoticeMed traite les données de consultation des notices.",
+        content: "Comment SPIS traite les données de consultation des notices.",
       },
     ],
   }),

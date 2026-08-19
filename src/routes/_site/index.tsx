@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import heroIllustration from "@/assets/hero-illustration.png";
+import founderPhoto from "@/assets/mamadou-mbacke-niane.jpg.asset.json";
 import { Disclaimer } from "@/components/site/Disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,13 +23,13 @@ import { LANGUAGES } from "@/lib/demo-data";
 export const Route = createFileRoute("/_site/")({
   head: () => ({
     meta: [
-      { title: "NoticeMed — Notices médicamenteuses multilingues par QR code" },
+      { title: "SPIS — Notices médicamenteuses multilingues par QR code" },
       {
         name: "description",
         content:
           "Plateforme numérique de diffusion de notices médicamenteuses validées : QR code unique, vidéo explicative et information disponible en français, wolof et anglais.",
       },
-      { property: "og:title", content: "NoticeMed — L'information sur les médicaments, accessible à tous" },
+      { property: "og:title", content: "SPIS — L'information sur les médicaments, accessible à tous" },
       {
         property: "og:description",
         content:
@@ -232,11 +233,13 @@ function HomePage() {
       {/* CRÉATEUR */}
       <section className="container-page pb-20">
         <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-8 shadow-soft md:grid-cols-[280px_1fr] md:p-12">
-          <div className="bg-hero-glow flex aspect-square items-center justify-center rounded-2xl border border-border">
-            <span className="px-6 text-center text-sm text-muted-foreground">
-              Emplacement pour la photo professionnelle
-            </span>
-          </div>
+          <img
+            src={founderPhoto.url}
+            alt="Portrait de Mamadou Mbacke NIANE, pharmacien et initiateur du projet SPIS"
+            width={979}
+            height={1000}
+            className="aspect-square w-full rounded-2xl border border-border object-cover shadow-soft"
+          />
           <div>
             <span className="text-xs font-semibold tracking-wide text-primary uppercase">
               À propos du créateur

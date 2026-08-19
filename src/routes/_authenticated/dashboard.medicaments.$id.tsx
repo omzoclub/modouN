@@ -32,7 +32,7 @@ import {
 export const Route = createFileRoute("/_authenticated/dashboard/medicaments/$id")({
   head: () => ({
     meta: [
-      { title: "Fiche médicament — Espace professionnel | NoticeMed" },
+      { title: "Fiche médicament — Espace professionnel | SPIS" },
       {
         name: "description",
         content: "Éditez les notices multilingues, la vidéo, le QR code et le statut de publication.",

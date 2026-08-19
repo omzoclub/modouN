@@ -13,13 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/_site/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — NoticeMed" },
+      { title: "Contact — SPIS" },
       {
         name: "description",
         content:
-          "Contactez l'équipe NoticeMed pour un partenariat, une démonstration ou la création d'un compte professionnel.",
+          "Contactez l'équipe SPIS pour un partenariat, une démonstration ou la création d'un compte professionnel.",
       },
-      { property: "og:title", content: "Contacter NoticeMed" },
+      { property: "og:title", content: "Contacter SPIS" },
       {
         property: "og:description",
         content: "Partenariats, démonstrations et comptes professionnels.",

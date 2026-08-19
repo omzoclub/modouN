@@ -10,7 +10,7 @@ import { LANGUAGES } from "@/lib/notice-shared";
 export const Route = createFileRoute("/_authenticated/dashboard/statistiques")({
   head: () => ({
     meta: [
-      { title: "Statistiques — Espace professionnel | NoticeMed" },
+      { title: "Statistiques — Espace professionnel | SPIS" },
       {
         name: "description",
         content: "Consultations de notices par langue et par période, en données anonymes.",

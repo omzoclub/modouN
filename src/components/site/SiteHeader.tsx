@@ -36,7 +36,7 @@ export function SiteHeader() {
             <ShieldCheck className="size-5" />
           </span>
           <span className="font-display text-base leading-tight font-extrabold">
-            Notice<span className="text-primary">Med</span>
+            SP<span className="text-primary">IS</span>
           </span>
         </Link>
 

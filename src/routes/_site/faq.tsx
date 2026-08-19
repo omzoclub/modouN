@@ -11,13 +11,13 @@ import {
 export const Route = createFileRoute("/_site/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — NoticeMed" },
+      { title: "FAQ — SPIS" },
       {
         name: "description",
         content:
           "Questions fréquentes sur les notices électroniques multilingues, les QR codes, la validation des contenus et l'accès sans compte.",
       },
-      { property: "og:title", content: "FAQ NoticeMed" },
+      { property: "og:title", content: "FAQ SPIS" },
       {
         property: "og:description",
         content: "Réponses aux questions fréquentes sur la plateforme de notices numériques.",
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: "La plateforme remplace-t-elle la notice papier ?",
-    a: "Non. NoticeMed est un canal de diffusion numérique, multilingue et accessible de l'information médicamenteuse validée. Elle ne remplace pas automatiquement les notices réglementaires papier.",
+    a: "Non. SPIS est un canal de diffusion numérique, multilingue et accessible de l'information médicamenteuse validée. Elle ne remplace pas automatiquement les notices réglementaires papier.",
   },
   {
     q: "Qui produit les contenus et les vidéos ?",

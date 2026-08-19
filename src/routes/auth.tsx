@@ -13,13 +13,13 @@ import { lovable } from "@/integrations/lovable";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Espace professionnel — Connexion | NoticeMed" },
+      { title: "Espace professionnel — Connexion | SPIS" },
       {
         name: "description",
         content:
-          "Connectez-vous à l'espace professionnel NoticeMed pour gérer vos médicaments, notices multilingues et QR codes.",
+          "Connectez-vous à l'espace professionnel SPIS pour gérer vos médicaments, notices multilingues et QR codes.",
       },
-      { property: "og:title", content: "Espace professionnel — NoticeMed" },
+      { property: "og:title", content: "Espace professionnel — SPIS" },
       {
         property: "og:description",
         content: "Accès réservé aux laboratoires et distributeurs pharmaceutiques.",
@@ -101,7 +101,7 @@ function AuthPage() {
         <div className="container-page flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-sm font-bold">
             <ShieldCheck className="size-5 text-primary" />
-            Notice<span className="text-primary">Med</span>
+            SP<span className="text-primary">IS</span>
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link to="/">Retour au site</Link>

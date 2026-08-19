@@ -7,13 +7,13 @@ import { PageHero } from "@/components/site/PageHero";
 export const Route = createFileRoute("/_site/projet")({
   head: () => ({
     meta: [
-      { title: "Le projet — NoticeMed" },
+      { title: "Le projet — SPIS" },
       {
         name: "description",
         content:
-          "NoticeMed digitalise l'information médicamenteuse : une page numérique et un QR code unique par médicament, avec notices vidéo multilingues.",
+          "SPIS digitalise l'information médicamenteuse : une page numérique et un QR code unique par médicament, avec notices vidéo multilingues.",
       },
-      { property: "og:title", content: "Le projet NoticeMed" },
+      { property: "og:title", content: "Le projet SPIS" },
       {
         property: "og:description",
         content:
@@ -38,7 +38,7 @@ function ProjectPage() {
       <PageHero
         eyebrow="Le projet"
         title="Digitaliser l'accès à l'information médicamenteuse"
-        subtitle="NoticeMed est une plateforme de diffusion numérique, multilingue et accessible de l'information médicamenteuse validée. Elle ne remplace pas automatiquement les notices réglementaires papier."
+        subtitle="SPIS est une plateforme de diffusion numérique, multilingue et accessible de l'information médicamenteuse validée. Elle ne remplace pas automatiquement les notices réglementaires papier."
       />
 
       <section className="container-page py-16">

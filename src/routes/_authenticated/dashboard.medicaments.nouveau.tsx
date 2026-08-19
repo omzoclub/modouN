@@ -15,7 +15,7 @@ import { generateToken } from "@/lib/notice-shared";
 export const Route = createFileRoute("/_authenticated/dashboard/medicaments/nouveau")({
   head: () => ({
     meta: [
-      { title: "Nouveau médicament — Espace professionnel | NoticeMed" },
+      { title: "Nouveau médicament — Espace professionnel | SPIS" },
       {
         name: "description",
         content: "Créez une fiche médicament et générez son QR code de notice numérique.",
