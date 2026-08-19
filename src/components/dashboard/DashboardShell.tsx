@@ -63,7 +63,7 @@ export function DashboardShell({
             <ShieldCheck className="size-5" />
           </span>
           <span className="font-display text-base font-extrabold">
-            Notice<span className="text-primary">Med</span>
+            SP<span className="text-primary">IS</span>
           </span>
         </Link>
         <div className="mt-8 flex-1">
