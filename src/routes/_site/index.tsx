@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import heroIllustration from "@/assets/hero-illustration.png";
+import founderPhoto from "@/assets/mamadou-mbacke-niane.jpg.asset.json";
 import { Disclaimer } from "@/components/site/Disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
