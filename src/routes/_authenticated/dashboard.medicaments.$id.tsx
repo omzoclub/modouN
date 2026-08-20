@@ -131,6 +131,78 @@ function MedicineDetailPage() {
   const { medicine, versions, scans } = data;
   const noticeUrl = `${typeof window === "undefined" ? "" : window.location.origin}/m/${medicine.token}`;
 
+  async function handleDownloadPdf() {
+    const svg = qrRef.current?.querySelector("svg");
+    if (!svg) return;
+    setPdfLoading(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const size = 1024;
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const url = `data:image/svg+xml;base64,${window.btoa(unescape(encodeURIComponent(svgData)))}`;
+      const img = new Image();
+      img.width = size;
+      img.height = size;
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error("QR illisible"));
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas indisponible");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+
+      const pdf = new jsPDF({ unit: "mm", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(20);
+      pdf.text("SPIS — Notice électronique", pageWidth / 2, 28, { align: "center" });
+      pdf.setFontSize(15);
+      pdf.text(medicine.name, pageWidth / 2, 40, { align: "center" });
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(11);
+      const details = [
+        medicine.generic_name ? `DCI : ${medicine.generic_name}` : "",
+        medicine.dosage ? `Dosage : ${medicine.dosage}` : "",
+        medicine.form ? `Forme : ${medicine.form}` : "",
+        `Version : ${medicine.version}`,
+      ].filter(Boolean);
+      pdf.text(details.join("  ·  "), pageWidth / 2, 49, { align: "center" });
+
+      const qrSize = 100;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", (pageWidth - qrSize) / 2, 60, qrSize, qrSize);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(16);
+      pdf.text(medicine.token, pageWidth / 2, 172, { align: "center" });
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.text(noticeUrl, pageWidth / 2, 180, { align: "center" });
+      pdf.setFontSize(9);
+      pdf.text(
+        "Scannez ce QR code pour consulter la notice multilingue. Ce document ne remplace pas la notice papier.",
+        pageWidth / 2,
+        192,
+        { align: "center", maxWidth: pageWidth - 40 },
+      );
+
+      pdf.save(`qr-spis-${medicine.token}.pdf`);
+      toast.success("PDF téléchargé");
+    } catch (error) {
+      toast.error("Génération du PDF impossible", {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+
   return (
     <DashboardShell
       title={medicine.name}
