@@ -201,7 +201,7 @@ function MedicineDetailPage() {
         <aside className="space-y-6">
           <div className="rounded-2xl border border-border bg-card p-5 text-center shadow-soft">
             <h2 className="font-bold">QR code</h2>
-            <div className="mt-4 flex justify-center rounded-xl bg-white p-4">
+            <div ref={qrRef} className="mt-4 flex justify-center rounded-xl bg-white p-4">
               <QRCodeSVG value={noticeUrl} size={148} />
             </div>
             <p className="mt-3 font-mono text-sm">{medicine.token}</p>
@@ -210,6 +210,22 @@ function MedicineDetailPage() {
                 <ExternalLink className="size-4" /> Voir la notice publique
               </a>
             </Button>
+            {medicine.status === "publie" ? (
+              <Button
+                variant="default"
+                size="sm"
+                className="mt-2 w-full"
+                disabled={pdfLoading}
+                onClick={handleDownloadPdf}
+              >
+                <Download className="size-4" />
+                {pdfLoading ? "Génération…" : "Télécharger le QR (PDF)"}
+              </Button>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Publiez la notice pour télécharger le QR code en PDF.
+              </p>
+            )}
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
