@@ -58,6 +58,8 @@ function MedicineDetailPage() {
 
   const [lang, setLang] = useState<LangCode>("fr");
   const [draft, setDraft] = useState<NoticeRow>(() => emptyNotice("fr"));
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const existing = (data?.notices ?? []).find((n) => n.language === lang) as NoticeRow | undefined;
