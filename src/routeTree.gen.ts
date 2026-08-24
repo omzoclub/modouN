@@ -24,6 +24,7 @@ import { Route as SiteProjetRouteImport } from './routes/_site/projet'
 import { Route as MTokenRouteImport } from './routes/m.$token'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardStatistiquesRouteImport } from './routes/_authenticated/dashboard.statistiques'
+import { Route as AuthenticatedDashboardUtilisateursRouteImport } from './routes/_authenticated/dashboard.utilisateurs'
 import { Route as AuthenticatedDashboardMedicamentsIndexRouteImport } from './routes/_authenticated/dashboard.medicaments.index'
 import { Route as AuthenticatedDashboardMedicamentsIdRouteImport } from './routes/_authenticated/dashboard.medicaments.$id'
 import { Route as AuthenticatedDashboardMedicamentsNouveauRouteImport } from './routes/_authenticated/dashboard.medicaments.nouveau'
@@ -103,6 +104,12 @@ const AuthenticatedDashboardStatistiquesRoute =
     path: '/dashboard/statistiques',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardUtilisateursRoute =
+  AuthenticatedDashboardUtilisateursRouteImport.update({
+    id: '/dashboard/utilisateurs',
+    path: '/dashboard/utilisateurs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardMedicamentsIndexRoute =
   AuthenticatedDashboardMedicamentsIndexRouteImport.update({
     id: '/dashboard/medicaments/',
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/projet': typeof SiteProjetRoute
   '/m/$token': typeof MTokenRoute
   '/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/dashboard/utilisateurs': typeof AuthenticatedDashboardUtilisateursRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
   '/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/projet': typeof SiteProjetRoute
   '/m/$token': typeof MTokenRoute
   '/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/dashboard/utilisateurs': typeof AuthenticatedDashboardUtilisateursRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
   '/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/m/$token': typeof MTokenRoute
   '/_site/': typeof SiteIndexRoute
   '/_authenticated/dashboard/statistiques': typeof AuthenticatedDashboardStatistiquesRoute
+  '/_authenticated/dashboard/utilisateurs': typeof AuthenticatedDashboardUtilisateursRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/medicaments/$id': typeof AuthenticatedDashboardMedicamentsIdRoute
   '/_authenticated/dashboard/medicaments/nouveau': typeof AuthenticatedDashboardMedicamentsNouveauRoute
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/projet'
     | '/m/$token'
     | '/dashboard/statistiques'
+    | '/dashboard/utilisateurs'
     | '/dashboard/'
     | '/dashboard/medicaments/$id'
     | '/dashboard/medicaments/nouveau'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/projet'
     | '/m/$token'
     | '/dashboard/statistiques'
+    | '/dashboard/utilisateurs'
     | '/dashboard'
     | '/dashboard/medicaments/$id'
     | '/dashboard/medicaments/nouveau'
@@ -232,6 +244,7 @@ export interface FileRouteTypes {
     | '/m/$token'
     | '/_site/'
     | '/_authenticated/dashboard/statistiques'
+    | '/_authenticated/dashboard/utilisateurs'
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/medicaments/$id'
     | '/_authenticated/dashboard/medicaments/nouveau'
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardStatistiquesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/utilisateurs': {
+      id: '/_authenticated/dashboard/utilisateurs'
+      path: '/dashboard/utilisateurs'
+      fullPath: '/dashboard/utilisateurs'
+      preLoaderRoute: typeof AuthenticatedDashboardUtilisateursRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/medicaments/': {
       id: '/_authenticated/dashboard/medicaments/'
       path: '/dashboard/medicaments'
@@ -378,6 +398,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardStatistiquesRoute: typeof AuthenticatedDashboardStatistiquesRoute
+  AuthenticatedDashboardUtilisateursRoute: typeof AuthenticatedDashboardUtilisateursRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardMedicamentsIdRoute: typeof AuthenticatedDashboardMedicamentsIdRoute
   AuthenticatedDashboardMedicamentsNouveauRoute: typeof AuthenticatedDashboardMedicamentsNouveauRoute
@@ -387,6 +408,8 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardStatistiquesRoute:
     AuthenticatedDashboardStatistiquesRoute,
+  AuthenticatedDashboardUtilisateursRoute:
+    AuthenticatedDashboardUtilisateursRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedDashboardMedicamentsIdRoute:
     AuthenticatedDashboardMedicamentsIdRoute,

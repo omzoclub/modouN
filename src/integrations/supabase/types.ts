@@ -173,7 +173,12 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
+          email: string
+          entity_type: string
           full_name: string
           id: string
           job_title: string
@@ -182,7 +187,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          account_status?: Database["public"]["Enums"]["account_status"]
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
+          email?: string
+          entity_type?: string
           full_name?: string
           id: string
           job_title?: string
@@ -191,7 +201,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          account_status?: Database["public"]["Enums"]["account_status"]
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
+          email?: string
+          entity_type?: string
           full_name?: string
           id?: string
           job_title?: string
@@ -256,6 +271,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_medicines: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -265,6 +281,7 @@ export type Database = {
       }
     }
     Enums: {
+      account_status: "en_attente" | "actif" | "suspendu"
       app_role: "admin" | "laboratoire"
       lang_code: "fr" | "wo" | "en"
       medicine_status: "brouillon" | "soumis" | "publie"
@@ -395,6 +412,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status: ["en_attente", "actif", "suspendu"],
       app_role: ["admin", "laboratoire"],
       lang_code: ["fr", "wo", "en"],
       medicine_status: ["brouillon", "soumis", "publie"],
