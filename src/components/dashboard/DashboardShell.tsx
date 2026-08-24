@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, LayoutDashboard, LogOut, Menu, Pill, ShieldCheck } from "lucide-react";
+import { BarChart3, LayoutDashboard, LogOut, Menu, Pill, ShieldCheck, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
@@ -13,10 +14,16 @@ const NAV = [
   { to: "/dashboard/statistiques", label: "Statistiques", icon: BarChart3, exact: true },
 ] as const;
 
+const ADMIN_NAV = [
+  { to: "/dashboard/utilisateurs", label: "Utilisateurs", icon: Users, exact: true },
+] as const;
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const access = useAccess();
+  const items = access.data?.isAdmin ? [...NAV, ...ADMIN_NAV] : NAV;
   return (
     <nav className="flex flex-col gap-1">
-      {NAV.map((item) => (
+      {items.map((item) => (
         <Link
           key={item.to}
           to={item.to}
