@@ -22,6 +22,7 @@ export type Database = {
           form: string
           generic_name: string
           id: string
+          image_url: string | null
           manufacturer: string
           name: string
           owner_id: string
@@ -40,6 +41,7 @@ export type Database = {
           form?: string
           generic_name?: string
           id?: string
+          image_url?: string | null
           manufacturer?: string
           name: string
           owner_id: string
@@ -58,6 +60,7 @@ export type Database = {
           form?: string
           generic_name?: string
           id?: string
+          image_url?: string | null
           manufacturer?: string
           name?: string
           owner_id?: string
@@ -282,7 +285,7 @@ export type Database = {
     }
     Enums: {
       account_status: "en_attente" | "actif" | "suspendu"
-      app_role: "admin" | "laboratoire"
+      app_role: "admin" | "laboratoire" | "editeur"
       lang_code: "fr" | "wo" | "en"
       medicine_status: "brouillon" | "soumis" | "publie"
     }
@@ -413,7 +416,7 @@ export const Constants = {
   public: {
     Enums: {
       account_status: ["en_attente", "actif", "suspendu"],
-      app_role: ["admin", "laboratoire"],
+      app_role: ["admin", "laboratoire", "editeur"],
       lang_code: ["fr", "wo", "en"],
       medicine_status: ["brouillon", "soumis", "publie"],
     },
