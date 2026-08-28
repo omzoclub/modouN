@@ -4,16 +4,31 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const statusSchema = z.enum(["en_attente", "actif", "suspendu"]);
-const roleSchema = z.enum(["admin", "laboratoire"]);
+const roleSchema = z.enum(["admin", "editeur", "laboratoire"]);
+
+type Ctx = { supabase: any; userId: string };
+
+async function getPermissions(context: Ctx) {
+  const [{ data: roles }, { data: profile }] = await Promise.all([
+    context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
+    context.supabase
+      .from("profiles")
+      .select("account_status")
+      .eq("id", context.userId)
+      .maybeSingle(),
+  ]);
+  const roleList = ((roles ?? []) as { role: string }[]).map((r) => r.role);
+  const active = profile?.account_status === "actif";
+  const isAdmin = roleList.includes("admin");
+  const isEditor = roleList.includes("editeur");
+  return { isAdmin, isEditor, canManageAccounts: active && (isAdmin || isEditor) };
+}
 
 export const listAccounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Accès réservé à l'administrateur");
+    const perms = await getPermissions(context);
+    if (!perms.canManageAccounts) throw new Error("Accès réservé aux administrateurs et éditeurs");
 
     const [{ data: profiles, error }, { data: roles }, { data: medicines }] = await Promise.all([
       context.supabase
@@ -48,12 +63,20 @@ export const setAccountStatus = createServerFn({ method: "POST" })
     z.object({ userId: z.string().uuid(), status: statusSchema }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Accès réservé à l'administrateur");
+    const perms = await getPermissions(context);
+    if (!perms.canManageAccounts) throw new Error("Accès réservé aux administrateurs et éditeurs");
     if (data.userId === context.userId) throw new Error("Vous ne pouvez pas modifier votre propre compte");
+
+    if (!perms.isAdmin) {
+      const { data: targetRoles } = await context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.userId);
+      const targets = (targetRoles ?? []).map((r: { role: string }) => r.role);
+      if (targets.includes("admin") || targets.includes("editeur")) {
+        throw new Error("Seul un administrateur peut modifier ce compte");
+      }
+    }
 
     const { error } = await context.supabase
       .from("profiles")
@@ -73,12 +96,12 @@ export const setAccountRole = createServerFn({ method: "POST" })
     z.object({ userId: z.string().uuid(), role: roleSchema, granted: z.boolean() }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Accès réservé à l'administrateur");
+    const perms = await getPermissions(context);
+    if (!perms.canManageAccounts) throw new Error("Accès réservé aux administrateurs et éditeurs");
     if (data.userId === context.userId) throw new Error("Vous ne pouvez pas modifier vos propres attributions");
+    if (!perms.isAdmin && data.role !== "laboratoire") {
+      throw new Error("Un éditeur ne peut attribuer que le rôle laboratoire");
+    }
 
     if (data.granted) {
       const { error } = await context.supabase
