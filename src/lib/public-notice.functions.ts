@@ -16,7 +16,7 @@ export const getPublicNotice = createServerFn({ method: "GET" })
     const { data: medicine, error } = await supabase
       .from("medicines")
       .select(
-        "id, token, name, generic_name, dosage, form, presentation, manufacturer, distributor, reference, version, status, published_at",
+        "id, token, name, generic_name, dosage, form, presentation, manufacturer, distributor, reference, version, status, published_at, image_url",
       )
       .eq("token", data.token.toUpperCase())
       .eq("status", "publie")
@@ -35,7 +35,16 @@ export const getPublicNotice = createServerFn({ method: "GET" })
 
     if (noticeError) throw new Error(noticeError.message);
 
-    return { medicine, notices: notices ?? [] };
+    let imageUrl: string | null = null;
+    if (medicine.image_url) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: signed } = await supabaseAdmin.storage
+        .from("medicine-images")
+        .createSignedUrl(medicine.image_url, 60 * 60 * 24);
+      imageUrl = signed?.signedUrl ?? null;
+    }
+
+    return { medicine, imageUrl, notices: notices ?? [] };
   });
 
 export const recordScan = createServerFn({ method: "POST" })
