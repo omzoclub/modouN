@@ -27,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 });
 
 function DashboardHome() {
+  const access = useAccess();
+  const canManage = access.data?.canManageMedicines ?? false;
   const fetchSummary = useServerFn(getDashboardSummary);
   const { data, isPending } = useQuery({
     queryKey: ["dashboard-summary"],
