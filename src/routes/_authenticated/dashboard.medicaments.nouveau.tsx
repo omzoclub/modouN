@@ -136,6 +136,7 @@ function NewMedicinePage() {
           {mutation.isPending ? "Création…" : "Créer le médicament"}
         </Button>
       </form>
+      )}
     </DashboardShell>
   );
 }
