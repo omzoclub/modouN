@@ -274,6 +274,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_accounts: { Args: { _user_id: string }; Returns: boolean }
       can_manage_medicines: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
