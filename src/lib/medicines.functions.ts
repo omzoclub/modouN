@@ -175,22 +175,34 @@ export const deleteMedicine = createServerFn({ method: "POST" })
 export const getDashboardSummary = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [{ data: medicines }, { data: notices }, { data: scans }, { data: profile }] =
-      await Promise.all([
-        context.supabase.from("medicines").select("id, name, token, status, updated_at"),
-        context.supabase.from("notices").select("id, language, is_published"),
-        context.supabase.from("scans").select("id, language, created_at"),
-        context.supabase
-          .from("profiles")
-          .select("full_name, organization, job_title")
-          .eq("id", context.userId)
-          .maybeSingle(),
+    const [{ data: medicines }, { data: profile }] = await Promise.all([
+      context.supabase
+        .from("medicines")
+        .select("id, name, token, status, updated_at")
+        .eq("owner_id", context.userId),
+      context.supabase
+        .from("profiles")
+        .select("full_name, organization, job_title")
+        .eq("id", context.userId)
+        .maybeSingle(),
+    ]);
+
+    const ids = (medicines ?? []).map((m) => m.id);
+    let notices: { id: string; language: string; is_published: boolean }[] = [];
+    let scans: { id: string; language: string | null; created_at: string }[] = [];
+    if (ids.length > 0) {
+      const [{ data: n }, { data: s }] = await Promise.all([
+        context.supabase.from("notices").select("id, language, is_published").in("medicine_id", ids),
+        context.supabase.from("scans").select("id, language, created_at").in("medicine_id", ids),
       ]);
+      notices = n ?? [];
+      scans = s ?? [];
+    }
 
     return {
       medicines: medicines ?? [],
-      notices: notices ?? [],
-      scans: scans ?? [],
+      notices,
+      scans,
       profile: profile ?? null,
     };
   });
