@@ -46,8 +46,17 @@ export const getMedicine = createServerFn({ method: "GET" })
       context.supabase.from("scans").select("id, language, created_at").eq("medicine_id", data.id),
     ]);
 
+    let imageUrl: string | null = null;
+    if (medicine.image_url) {
+      const { data: signed } = await context.supabase.storage
+        .from("medicine-images")
+        .createSignedUrl(medicine.image_url, 3600);
+      imageUrl = signed?.signedUrl ?? null;
+    }
+
     return {
       medicine,
+      imageUrl,
       notices: notices ?? [],
       versions: versions ?? [],
       scans: scans ?? [],
@@ -85,6 +94,7 @@ export const updateMedicine = createServerFn({ method: "POST" })
         ...(data.distributor === undefined ? {} : { distributor: data.distributor }),
         ...(data.reference === undefined ? {} : { reference: data.reference }),
         ...(data.version === undefined ? {} : { version: data.version }),
+        ...(data.image_url === undefined ? {} : { image_url: data.image_url }),
       })
       .eq("id", data.id);
 

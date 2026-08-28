@@ -16,13 +16,16 @@ export const getMyAccess = createServerFn({ method: "GET" })
 
     const roleList = (roles ?? []).map((r) => r.role);
     const isAdmin = roleList.includes("admin");
+    const isEditor = roleList.includes("editeur");
     const status = profile?.account_status ?? "en_attente";
 
     return {
       profile: profile ?? null,
       roles: roleList,
       isAdmin,
+      isEditor,
       status,
+      canManageAccounts: status === "actif" && (isAdmin || isEditor),
       canManageMedicines: status === "actif" && (isAdmin || roleList.includes("laboratoire")),
     };
   });

@@ -10,6 +10,7 @@ export const medicineFields = z.object({
   distributor: z.string().max(160).default(""),
   reference: z.string().max(80).default(""),
   version: z.string().max(20).default("1.0"),
+  image_url: z.string().max(400).nullable().default(null),
 });
 
 export const noticeFields = z.object({

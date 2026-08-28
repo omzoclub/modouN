@@ -60,7 +60,7 @@ function NoticeNotFound() {
 }
 
 function PublicNoticePage() {
-  const { medicine, notices } = Route.useLoaderData();
+  const { medicine, notices, imageUrl } = Route.useLoaderData();
   const [lang, setLang] = useState<LangCode | null>(null);
 
   const available = notices.map((n) => n.language as LangCode);
@@ -85,8 +85,17 @@ function PublicNoticePage() {
 
       <main className="mx-auto max-w-2xl px-5">
         <section className="animate-fade-up pt-8">
-          <div className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-border bg-card shadow-soft">
-            <Pill className="size-14 text-primary/25" />
+          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={`Photo du médicament ${medicine.name}`}
+                className="size-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <Pill className="size-14 text-primary/25" />
+            )}
           </div>
           <h1 className="mt-6 text-3xl font-extrabold">{medicine.name}</h1>
           <p className="mt-1 text-muted-foreground">
