@@ -41,6 +41,8 @@ const FIELDS = [
 ] as const;
 
 function NewMedicinePage() {
+  const access = useAccess();
+  const canManage = access.data?.canManageMedicines ?? false;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const create = useServerFn(createMedicine);
