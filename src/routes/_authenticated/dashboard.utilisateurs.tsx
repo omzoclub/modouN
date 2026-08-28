@@ -48,11 +48,12 @@ function UsersPage() {
   const [search, setSearch] = useState("");
 
   const isAdmin = access.data?.isAdmin === true;
+  const canManageAccounts = access.data?.canManageAccounts === true;
 
   const { data, isPending } = useQuery({
     queryKey: ["admin-accounts"],
     queryFn: () => fetchAccounts(),
-    enabled: isAdmin,
+    enabled: canManageAccounts,
   });
 
   function refresh() {
@@ -71,7 +72,11 @@ function UsersPage() {
   });
 
   const roleMutation = useMutation({
-    mutationFn: (v: { userId: string; role: "admin" | "laboratoire"; granted: boolean }) =>
+    mutationFn: (v: {
+      userId: string;
+      role: "admin" | "editeur" | "laboratoire";
+      granted: boolean;
+    }) =>
       updateRole({ data: v }),
     onSuccess: () => {
       toast.success("Attributions mises à jour");
@@ -88,14 +93,15 @@ function UsersPage() {
     );
   }
 
-  if (!isAdmin) {
+  if (!canManageAccounts) {
     return (
       <DashboardShell title="Utilisateurs" description="Administration">
         <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-soft">
           <ShieldCheck className="mx-auto size-8 text-muted-foreground" />
-          <p className="mt-4 font-semibold">Espace réservé à l'administrateur</p>
+          <p className="mt-4 font-semibold">Espace réservé à l'administration</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Seul l'administrateur SPIS peut valider les comptes et attribuer les droits.
+            Seuls les administrateurs et les éditeurs SPIS peuvent valider les comptes et attribuer
+            les droits.
           </p>
         </div>
       </DashboardShell>
@@ -137,6 +143,9 @@ function UsersPage() {
             {rows.map((u) => {
               const busy = statusMutation.isPending || roleMutation.isPending;
               const isLab = u.roles.includes("laboratoire");
+              const isEditorAccount = u.roles.includes("editeur");
+              const isAdminAccount = u.roles.includes("admin");
+              const locked = !isAdmin && (isEditorAccount || isAdminAccount);
               return (
                 <li key={u.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1">
@@ -164,7 +173,11 @@ function UsersPage() {
                     {u.roles.length > 0 ? u.roles.join(", ") : "aucune attribution"}
                   </span>
 
-                  {u.isSelf ? null : (
+                  {u.isSelf ? null : locked ? (
+                    <span className="text-xs text-muted-foreground">
+                      Compte privilégié — administrateur requis
+                    </span>
+                  ) : (
                     <div className="flex flex-wrap gap-2">
                       {u.account_status === "actif" ? (
                         <Button
@@ -198,9 +211,41 @@ function UsersPage() {
                           })
                         }
                       >
-                        {isLab ? "Retirer l'attribution" : "Attribuer laboratoire"}
+                        {isLab ? "Retirer laboratoire" : "Attribuer laboratoire"}
                       </Button>
-                    </div>
+                      {isAdmin ? (
+                        <>
+                          <Button
+                            variant={isEditorAccount ? "outline" : "secondary"}
+                            size="sm"
+                            disabled={busy}
+                            onClick={() =>
+                              roleMutation.mutate({
+                                userId: u.id,
+                                role: "editeur",
+                                granted: !isEditorAccount,
+                              })
+                            }
+                          >
+                            {isEditorAccount ? "Retirer éditeur" : "Attribuer éditeur"}
+                          </Button>
+                          <Button
+                            variant={isAdminAccount ? "outline" : "secondary"}
+                            size="sm"
+                            disabled={busy}
+                            onClick={() =>
+                              roleMutation.mutate({
+                                userId: u.id,
+                                role: "admin",
+                                granted: !isAdminAccount,
+                              })
+                            }
+                          >
+                            {isAdminAccount ? "Retirer admin" : "Attribuer admin"}
+                          </Button>
+                        </>
+                      ) : null}
+                    </div
                   )}
                 </li>
               );
@@ -212,7 +257,9 @@ function UsersPage() {
       <p className="mt-4 text-xs text-muted-foreground">
         Un compte doit être <strong>actif</strong> et disposer de l'attribution{" "}
         <strong>laboratoire</strong> pour créer des médicaments et des notices. Chaque compte ne voit
-        que les médicaments qu'il a créés.
+        que les médicaments qu'il a créés. Les <strong>éditeurs</strong> peuvent activer des comptes
+        et attribuer le rôle laboratoire ; seuls les administrateurs gèrent les rôles admin et
+        éditeur.
       </p>
     </DashboardShell>
   );

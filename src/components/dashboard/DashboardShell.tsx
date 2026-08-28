@@ -20,7 +20,7 @@ const ADMIN_NAV = [
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const access = useAccess();
-  const items = access.data?.isAdmin ? [...NAV, ...ADMIN_NAV] : NAV;
+  const items = (access.data?.isAdmin || access.data?.isEditor) ? [...NAV, ...ADMIN_NAV] : NAV;
   return (
     <nav className="flex flex-col gap-1">
       {items.map((item) => (

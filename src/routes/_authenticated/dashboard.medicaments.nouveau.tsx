@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { MedicineImageUpload } from "@/components/dashboard/MedicineImageUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +49,7 @@ function NewMedicinePage() {
   const create = useServerFn(createMedicine);
   const [token, setToken] = useState(generateToken);
   const [values, setValues] = useState<Record<string, string>>({ version: "1.0" });
+  const [imagePath, setImagePath] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: (payload: Record<string, string>) =>
@@ -63,6 +65,7 @@ function NewMedicinePage() {
           reference: payload['reference'] ?? "",
           version: payload['version'] || "1.0",
           token,
+          image_url: imagePath,
         },
       }),
     onSuccess: (inserted) => {
@@ -112,6 +115,10 @@ function NewMedicinePage() {
               />
             </div>
           ))}
+        </div>
+
+        <div className="mt-6">
+          <MedicineImageUpload previewUrl={null} onUploaded={setImagePath} />
         </div>
 
         <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl bg-muted/60 p-4">
