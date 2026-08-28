@@ -3,9 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, FileText, Languages, Pill, Plus, ScanLine } from "lucide-react";
 
+import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAccess } from "@/hooks/useAccess";
 import { getDashboardSummary } from "@/lib/medicines.functions";
 import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
 
