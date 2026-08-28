@@ -34,6 +34,8 @@ const STATUS_CLASS: Record<MedicineStatus, string> = {
 };
 
 function MedicinesPage() {
+  const access = useAccess();
+  const canManage = access.data?.canManageMedicines ?? false;
   const fetchMedicines = useServerFn(listMedicines);
   const [search, setSearch] = useState("");
   const { data, isPending } = useQuery({
