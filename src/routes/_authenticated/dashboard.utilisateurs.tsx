@@ -245,7 +245,7 @@ function UsersPage() {
                           </Button>
                         </>
                       ) : null}
-                    </div
+                    </div>
                   )}
                 </li>
               );
