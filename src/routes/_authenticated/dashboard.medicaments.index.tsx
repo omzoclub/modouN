@@ -4,10 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { Plus, QrCode, ScanLine } from "lucide-react";
 import { useState } from "react";
 
+import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAccess } from "@/hooks/useAccess";
 import { listMedicines } from "@/lib/medicines.functions";
 import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
 
@@ -32,6 +34,8 @@ const STATUS_CLASS: Record<MedicineStatus, string> = {
 };
 
 function MedicinesPage() {
+  const access = useAccess();
+  const canManage = access.data?.canManageMedicines ?? false;
   const fetchMedicines = useServerFn(listMedicines);
   const [search, setSearch] = useState("");
   const { data, isPending } = useQuery({
@@ -50,13 +54,21 @@ function MedicinesPage() {
       title="Médicaments"
       description="Fiches, notices multilingues et QR codes"
       actions={
-        <Button asChild size="sm">
-          <Link to="/dashboard/medicaments/nouveau">
-            <Plus className="size-4" /> Nouveau
-          </Link>
-        </Button>
+        canManage ? (
+          <Button asChild size="sm">
+            <Link to="/dashboard/medicaments/nouveau">
+              <Plus className="size-4" /> Nouveau
+            </Link>
+          </Button>
+        ) : null
       }
     >
+      {!access.isPending && !canManage ? (
+        <div className="mb-6">
+          <PendingAccountNotice status={access.data?.status ?? "en_attente"} />
+        </div>
+      ) : null}
+
       <Input
         placeholder="Rechercher un médicament, un code QR ou une référence…"
         value={search}

@@ -5,10 +5,12 @@ import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAccess } from "@/hooks/useAccess";
 import { createMedicine } from "@/lib/medicines.functions";
 import { generateToken } from "@/lib/notice-shared";
 
@@ -39,6 +41,8 @@ const FIELDS = [
 ] as const;
 
 function NewMedicinePage() {
+  const access = useAccess();
+  const canManage = access.data?.canManageMedicines ?? false;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const create = useServerFn(createMedicine);
@@ -78,6 +82,11 @@ function NewMedicinePage() {
         </Link>
       </Button>
 
+      {!access.isPending && !canManage ? (
+        <div className="max-w-3xl">
+          <PendingAccountNotice status={access.data?.status ?? "en_attente"} />
+        </div>
+      ) : (
       <form
         className="max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-soft"
         onSubmit={(e) => {
@@ -127,6 +136,7 @@ function NewMedicinePage() {
           {mutation.isPending ? "Création…" : "Créer le médicament"}
         </Button>
       </form>
+      )}
     </DashboardShell>
   );
 }
