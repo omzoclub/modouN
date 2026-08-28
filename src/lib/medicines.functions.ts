@@ -12,17 +12,25 @@ export const listMedicines = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("medicines")
       .select("*")
+      .eq("owner_id", context.userId)
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
 
-    const { data: scans } = await context.supabase.from("scans").select("medicine_id");
+    const ids = (data ?? []).map((m) => m.id);
     const counts = new Map<string, number>();
-    for (const scan of scans ?? []) {
-      counts.set(scan.medicine_id, (counts.get(scan.medicine_id) ?? 0) + 1);
+    if (ids.length > 0) {
+      const { data: scans } = await context.supabase
+        .from("scans")
+        .select("medicine_id")
+        .in("medicine_id", ids);
+      for (const scan of scans ?? []) {
+        counts.set(scan.medicine_id, (counts.get(scan.medicine_id) ?? 0) + 1);
+      }
     }
 
     return (data ?? []).map((m) => ({ ...m, scanCount: counts.get(m.id) ?? 0 }));
   });
+
 
 export const getMedicine = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -167,22 +175,34 @@ export const deleteMedicine = createServerFn({ method: "POST" })
 export const getDashboardSummary = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [{ data: medicines }, { data: notices }, { data: scans }, { data: profile }] =
-      await Promise.all([
-        context.supabase.from("medicines").select("id, name, token, status, updated_at"),
-        context.supabase.from("notices").select("id, language, is_published"),
-        context.supabase.from("scans").select("id, language, created_at"),
-        context.supabase
-          .from("profiles")
-          .select("full_name, organization, job_title")
-          .eq("id", context.userId)
-          .maybeSingle(),
+    const [{ data: medicines }, { data: profile }] = await Promise.all([
+      context.supabase
+        .from("medicines")
+        .select("id, name, token, status, updated_at")
+        .eq("owner_id", context.userId),
+      context.supabase
+        .from("profiles")
+        .select("full_name, organization, job_title")
+        .eq("id", context.userId)
+        .maybeSingle(),
+    ]);
+
+    const ids = (medicines ?? []).map((m) => m.id);
+    let notices: { id: string; language: string; is_published: boolean }[] = [];
+    let scans: { id: string; language: string | null; created_at: string }[] = [];
+    if (ids.length > 0) {
+      const [{ data: n }, { data: s }] = await Promise.all([
+        context.supabase.from("notices").select("id, language, is_published").in("medicine_id", ids),
+        context.supabase.from("scans").select("id, language, created_at").in("medicine_id", ids),
       ]);
+      notices = n ?? [];
+      scans = s ?? [];
+    }
 
     return {
       medicines: medicines ?? [],
-      notices: notices ?? [],
-      scans: scans ?? [],
+      notices,
+      scans,
       profile: profile ?? null,
     };
   });
