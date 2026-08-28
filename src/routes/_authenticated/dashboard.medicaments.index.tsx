@@ -4,10 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { Plus, QrCode, ScanLine } from "lucide-react";
 import { useState } from "react";
 
+import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAccess } from "@/hooks/useAccess";
 import { listMedicines } from "@/lib/medicines.functions";
 import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
 
