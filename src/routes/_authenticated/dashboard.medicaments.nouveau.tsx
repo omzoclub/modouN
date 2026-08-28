@@ -82,6 +82,11 @@ function NewMedicinePage() {
         </Link>
       </Button>
 
+      {!access.isPending && !canManage ? (
+        <div className="max-w-3xl">
+          <PendingAccountNotice status={access.data?.status ?? "en_attente"} />
+        </div>
+      ) : (
       <form
         className="max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-soft"
         onSubmit={(e) => {
