@@ -12,17 +12,25 @@ export const listMedicines = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("medicines")
       .select("*")
+      .eq("owner_id", context.userId)
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
 
-    const { data: scans } = await context.supabase.from("scans").select("medicine_id");
+    const ids = (data ?? []).map((m) => m.id);
     const counts = new Map<string, number>();
-    for (const scan of scans ?? []) {
-      counts.set(scan.medicine_id, (counts.get(scan.medicine_id) ?? 0) + 1);
+    if (ids.length > 0) {
+      const { data: scans } = await context.supabase
+        .from("scans")
+        .select("medicine_id")
+        .in("medicine_id", ids);
+      for (const scan of scans ?? []) {
+        counts.set(scan.medicine_id, (counts.get(scan.medicine_id) ?? 0) + 1);
+      }
     }
 
     return (data ?? []).map((m) => ({ ...m, scanCount: counts.get(m.id) ?? 0 }));
   });
+
 
 export const getMedicine = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
