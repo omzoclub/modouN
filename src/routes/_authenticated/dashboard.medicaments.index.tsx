@@ -54,13 +54,21 @@ function MedicinesPage() {
       title="Médicaments"
       description="Fiches, notices multilingues et QR codes"
       actions={
-        <Button asChild size="sm">
-          <Link to="/dashboard/medicaments/nouveau">
-            <Plus className="size-4" /> Nouveau
-          </Link>
-        </Button>
+        canManage ? (
+          <Button asChild size="sm">
+            <Link to="/dashboard/medicaments/nouveau">
+              <Plus className="size-4" /> Nouveau
+            </Link>
+          </Button>
+        ) : null
       }
     >
+      {!access.isPending && !canManage ? (
+        <div className="mb-6">
+          <PendingAccountNotice status={access.data?.status ?? "en_attente"} />
+        </div>
+      ) : null}
+
       <Input
         placeholder="Rechercher un médicament, un code QR ou une référence…"
         value={search}
