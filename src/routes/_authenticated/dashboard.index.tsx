@@ -52,13 +52,21 @@ function DashboardHome() {
       title={`Bonjour${data?.profile?.full_name ? `, ${data.profile.full_name}` : ""}`}
       description={data?.profile?.organization || "Espace professionnel"}
       actions={
-        <Button asChild size="sm">
-          <Link to="/dashboard/medicaments/nouveau">
-            <Plus className="size-4" /> Nouveau médicament
-          </Link>
-        </Button>
+        canManage ? (
+          <Button asChild size="sm">
+            <Link to="/dashboard/medicaments/nouveau">
+              <Plus className="size-4" /> Nouveau médicament
+            </Link>
+          </Button>
+        ) : null
       }
     >
+      {!access.isPending && !canManage ? (
+        <div className="mb-8">
+          <PendingAccountNotice status={access.data?.status ?? "en_attente"} />
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
