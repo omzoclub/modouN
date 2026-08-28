@@ -5,10 +5,12 @@ import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAccess } from "@/hooks/useAccess";
 import { createMedicine } from "@/lib/medicines.functions";
 import { generateToken } from "@/lib/notice-shared";
 
