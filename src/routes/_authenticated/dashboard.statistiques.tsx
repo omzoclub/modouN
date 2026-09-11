@@ -4,8 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAccess } from "@/hooks/useAccess";
 import { getDashboardSummary } from "@/lib/medicines.functions";
 import { LANGUAGES } from "@/lib/notice-shared";
+import { getPlatformStats } from "@/lib/platform-stats.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/statistiques")({
   head: () => ({
