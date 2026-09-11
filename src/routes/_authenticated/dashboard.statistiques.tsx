@@ -279,6 +279,8 @@ function StatsPage() {
           </section>
         </div>
       )}
+
+      {access.data?.isAdmin ? <PlatformStats /> : null}
     </DashboardShell>
   );
 }
