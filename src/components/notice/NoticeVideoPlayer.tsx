@@ -63,7 +63,7 @@ export function NoticeVideoPlayer({ src, poster }: { src: string; poster?: strin
   return <NativeVideoPlayer src={src} poster={poster} />;
 }
 
-function NativeVideoPlayer({ src, poster }: { src: string; poster?: string }) {
+function NativeVideoPlayer({ src, poster }: { src: string; poster?: string | undefined }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
