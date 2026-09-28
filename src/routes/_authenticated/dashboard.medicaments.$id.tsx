@@ -62,6 +62,10 @@ function MedicineDetailPage() {
   const [lang, setLang] = useState<LangCode>("fr");
   const [draft, setDraft] = useState<NoticeRow>(() => emptyNotice("fr"));
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [name, setName] = useState("");
+  useEffect(() => {
+    if (data?.medicine.name) setName(data.medicine.name);
+  }, [data?.medicine.name]);
   const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,7 +88,7 @@ function MedicineDetailPage() {
           precautions: draft.precautions,
           side_effects: draft.side_effects,
           storage: draft.storage,
-          is_published: draft.is_published,
+          is_published: true,
         },
       }),
     onSuccess: () => {
@@ -111,6 +115,16 @@ function MedicineDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ["medicine", id] });
     },
     onError: (error: Error) => toast.error("Image non enregistrée", { description: error.message }),
+  });
+
+  const rename = useMutation({
+    mutationFn: () => patchMedicine({ data: { id, name: name.trim() } }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["medicine", id] });
+      void queryClient.invalidateQueries({ queryKey: ["medicines"] });
+      toast.success("Nom mis à jour");
+    },
+    onError: (error: Error) => toast.error("Modification impossible", { description: error.message }),
   });
 
   const destroy = useMutation({
@@ -264,6 +278,18 @@ function MedicineDetailPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-6">
+        <div className="space-y-2 rounded-2xl border border-border bg-card p-6 shadow-soft">
+          <Label htmlFor="med-name">Nom du médicament</Label>
+          <div className="flex gap-2">
+            <Input id="med-name" value={name} maxLength={160} onChange={(e) => setName(e.target.value)} />
+            <Button
+              disabled={rename.isPending || name.trim().length < 2 || name.trim() === medicine.name}
+              onClick={() => rename.mutate()}
+            >
+              {rename.isPending ? "…" : "Enregistrer"}
+            </Button>
+          </div>
+        </div>
         <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
           <MedicineImageUpload
             previewUrl={data.imageUrl ?? null}
