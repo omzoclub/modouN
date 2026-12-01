@@ -2,7 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, Check, Download, ExternalLink, History, ScanLine, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  History,
+  Lock,
+  ScanLine,
+  Send,
+  ShieldCheck,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useAccess } from "@/hooks/useAccess";
 import {
   deleteMedicine,
   getMedicine,
@@ -21,6 +33,7 @@ import {
   setMedicineStatus,
   updateMedicine,
 } from "@/lib/medicines.functions";
+import { reviewMedicine } from "@/lib/review.functions";
 import {
   emptyNotice,
   LANGUAGES,
@@ -37,7 +50,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/medicaments/$id"
       { title: "Fiche médicament — Espace professionnel | SPIS" },
       {
         name: "description",
-        content: "Éditez les notices multilingues, la vidéo, le QR code et le statut de publication.",
+        content:
+          "Éditez les notices multilingues, la vidéo, le QR code et le statut de publication.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -53,6 +67,10 @@ function MedicineDetailPage() {
   const changeStatus = useServerFn(setMedicineStatus);
   const removeMedicine = useServerFn(deleteMedicine);
   const patchMedicine = useServerFn(updateMedicine);
+  const decide = useServerFn(reviewMedicine);
+  const access = useAccess();
+  const isAdmin = access.data?.isAdmin === true && access.data.status === "actif";
+  const [reviewNote, setReviewNote] = useState("");
 
   const { data, isPending } = useQuery({
     queryKey: ["medicine", id],
@@ -69,7 +87,8 @@ function MedicineDetailPage() {
   const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const existing = (data?.notices ?? []).find((n) => n.language === lang) as NoticeRow | undefined;
+    const existing = (data?.notices ?? []).find((n) => n.language === lang) as
+      NoticeRow | undefined;
     setDraft(existing ? { ...existing } : emptyNotice(lang));
   }, [data, lang]);
 
@@ -88,25 +107,41 @@ function MedicineDetailPage() {
           precautions: draft.precautions,
           side_effects: draft.side_effects,
           storage: draft.storage,
-          is_published: true,
+          is_published: false,
         },
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["medicine", id] });
       toast.success("Notice enregistrée");
     },
-    onError: (error: Error) => toast.error("Enregistrement impossible", { description: error.message }),
+    onError: (error: Error) =>
+      toast.error("Enregistrement impossible", { description: error.message }),
   });
 
   const status = useMutation({
-    mutationFn: (next: MedicineStatus) =>
-      changeStatus({ data: { id, status: next, version: data?.medicine.version, note: "" } }),
-    onSuccess: () => {
+    mutationFn: (next: "brouillon" | "soumis") => changeStatus({ data: { id, status: next } }),
+    onSuccess: (_res, next) => {
       void queryClient.invalidateQueries({ queryKey: ["medicine", id] });
       void queryClient.invalidateQueries({ queryKey: ["medicines"] });
-      toast.success("Statut mis à jour");
+      toast.success(next === "soumis" ? "Envoyé en validation" : "Repassé en brouillon");
     },
-    onError: (error: Error) => toast.error("Mise à jour impossible", { description: error.message }),
+    onError: (error: Error) =>
+      toast.error("Mise à jour impossible", { description: error.message }),
+  });
+
+  const review = useMutation({
+    mutationFn: (decision: "publie" | "refuse") =>
+      decide({ data: { id, decision, note: reviewNote.trim() } }),
+    onSuccess: (_res, decision) => {
+      setReviewNote("");
+      void queryClient.invalidateQueries({ queryKey: ["medicine", id] });
+      void queryClient.invalidateQueries({ queryKey: ["review-queue"] });
+      toast.success(
+        decision === "publie" ? "Notice publiée" : "Correction demandée au laboratoire",
+      );
+    },
+    onError: (error: Error) =>
+      toast.error("Décision non enregistrée", { description: error.message }),
   });
 
   const image = useMutation({
@@ -124,7 +159,8 @@ function MedicineDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ["medicines"] });
       toast.success("Nom mis à jour");
     },
-    onError: (error: Error) => toast.error("Modification impossible", { description: error.message }),
+    onError: (error: Error) =>
+      toast.error("Modification impossible", { description: error.message }),
   });
 
   const destroy = useMutation({
@@ -156,6 +192,7 @@ function MedicineDetailPage() {
   }
 
   const { medicine, versions, scans } = data;
+  const locked = medicine.status !== "brouillon" && !isAdmin;
   const noticeUrl = `${typeof window === "undefined" ? "" : window.location.origin}/m/${medicine.token}`;
 
   function qrSvgElement() {
@@ -227,7 +264,14 @@ function MedicineDetailPage() {
       pdf.text(details.join("  ·  "), pageWidth / 2, 49, { align: "center" });
 
       const qrSize = 100;
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", (pageWidth - qrSize) / 2, 60, qrSize, qrSize);
+      pdf.addImage(
+        canvas.toDataURL("image/png"),
+        "PNG",
+        (pageWidth - qrSize) / 2,
+        60,
+        qrSize,
+        qrSize,
+      );
 
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(16);
@@ -254,20 +298,41 @@ function MedicineDetailPage() {
     }
   }
 
-
   return (
     <DashboardShell
       title={medicine.name}
       description={`Code QR ${medicine.token} · ${STATUS_LABEL[medicine.status as MedicineStatus]}`}
       actions={
-        <Button
-          size="sm"
-          disabled={status.isPending}
-          onClick={() => status.mutate(medicine.status === "publie" ? "brouillon" : "publie")}
-        >
-          <Check className="size-4" />
-          {medicine.status === "publie" ? "Dépublier" : "Publier"}
-        </Button>
+        medicine.status === "brouillon" ? (
+          <Button size="sm" disabled={status.isPending} onClick={() => status.mutate("soumis")}>
+            <Send className="size-4" /> Envoyer en validation
+          </Button>
+        ) : medicine.status === "soumis" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={status.isPending}
+            onClick={() => status.mutate("brouillon")}
+          >
+            <Undo2 className="size-4" /> Retirer de la validation
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={status.isPending}
+            onClick={() => {
+              if (
+                window.confirm(
+                  "La notice ne sera plus visible par les patients jusqu'à sa nouvelle validation. Continuer ?",
+                )
+              )
+                status.mutate("brouillon");
+            }}
+          >
+            <Undo2 className="size-4" /> Dépublier pour modifier
+          </Button>
+        )
       }
     >
       <Button asChild variant="ghost" size="sm" className="mb-6">
@@ -276,70 +341,145 @@ function MedicineDetailPage() {
         </Link>
       </Button>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-6">
-        <div className="space-y-2 rounded-2xl border border-border bg-card p-6 shadow-soft">
-          <Label htmlFor="med-name">Nom du médicament</Label>
-          <div className="flex gap-2">
-            <Input id="med-name" value={name} maxLength={160} onChange={(e) => setName(e.target.value)} />
+      {medicine.status === "brouillon" && medicine.review_note ? (
+        <div className="mb-6 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
+          <p className="font-semibold">Correction demandée par le validateur</p>
+          <p className="mt-1 whitespace-pre-line">{medicine.review_note}</p>
+        </div>
+      ) : null}
+
+      {locked ? (
+        <div className="mb-6 flex gap-3 rounded-2xl border border-border bg-muted/60 p-4 text-sm">
+          <Lock className="mt-0.5 size-4 shrink-0" />
+          <p>
+            {medicine.status === "soumis"
+              ? "Notice en cours de validation : elle ne peut pas être modifiée. Retirez-la de la validation pour la corriger."
+              : "Notice publiée : pour la modifier, dépubliez-la. Elle repassera par la validation."}
+          </p>
+        </div>
+      ) : null}
+
+      {isAdmin && medicine.status === "soumis" ? (
+        <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
+          <p className="flex items-center gap-2 font-semibold">
+            <ShieldCheck className="size-4 text-primary" /> Décision du validateur
+          </p>
+          <Label htmlFor="review-note" className="mt-3 block">
+            Commentaire pour le laboratoire (obligatoire pour une correction)
+          </Label>
+          <Textarea
+            id="review-note"
+            rows={3}
+            maxLength={1000}
+            value={reviewNote}
+            onChange={(e) => setReviewNote(e.target.value)}
+            className="mt-2"
+          />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" disabled={review.isPending} onClick={() => review.mutate("publie")}>
+              Publier la version {medicine.version}
+            </Button>
             <Button
-              disabled={rename.isPending || name.trim().length < 2 || name.trim() === medicine.name}
-              onClick={() => rename.mutate()}
+              size="sm"
+              variant="outline"
+              disabled={review.isPending || reviewNote.trim().length === 0}
+              onClick={() => review.mutate("refuse")}
             >
-              {rename.isPending ? "…" : "Enregistrer"}
+              Demander une correction
             </Button>
           </div>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
-          <MedicineImageUpload
-            previewUrl={data.imageUrl ?? null}
-            onUploaded={(path) => image.mutate(path)}
-          />
-        </div>
-        <Tabs value={lang} onValueChange={(v) => setLang(v as LangCode)}>
-          <TabsList>
-            {LANGUAGES.map((l) => (
-              <TabsTrigger key={l.code} value={l.code}>
-                {l.flag} {l.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {LANGUAGES.map((l) => (
-            <TabsContent key={l.code} value={l.code} className="mt-5">
-              <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-soft">
-                <div className="space-y-2">
-                  <Label htmlFor="video">URL de la vidéo explicative</Label>
-                  <Input
-                    id="video"
-                    value={draft.video_url ?? ""}
-                    placeholder="https://…"
-                    onChange={(e) =>
-                      setDraft((d) => ({ ...d, video_url: e.target.value || null }))
-                    }
-                  />
-                </div>
+      ) : null}
 
-                {NOTICE_SECTIONS.map((section) => (
-                  <div key={String(section.key)} className="space-y-2">
-                    <Label htmlFor={String(section.key)}>{section.label}</Label>
-                    <Textarea
-                      id={String(section.key)}
-                      rows={section.long ? 4 : 2}
-                      value={String(draft[section.key] ?? "")}
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="min-w-0 space-y-6">
+          <div className="space-y-2 rounded-2xl border border-border bg-card p-6 shadow-soft">
+            <Label htmlFor="med-name">Nom du médicament</Label>
+            <div className="flex gap-2">
+              <Input
+                id="med-name"
+                disabled={locked}
+                value={name}
+                maxLength={160}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Button
+                disabled={
+                  locked ||
+                  rename.isPending ||
+                  name.trim().length < 2 ||
+                  name.trim() === medicine.name
+                }
+                onClick={() => rename.mutate()}
+              >
+                {rename.isPending ? "…" : "Enregistrer"}
+              </Button>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+            {locked ? (
+              data.imageUrl ? (
+                <img
+                  src={data.imageUrl}
+                  alt={`Photo du médicament ${medicine.name}`}
+                  className="size-24 rounded-lg border border-border object-cover"
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">Aucune photo.</p>
+              )
+            ) : (
+              <MedicineImageUpload
+                previewUrl={data.imageUrl ?? null}
+                onUploaded={(path) => image.mutate(path)}
+              />
+            )}
+          </div>
+          <Tabs value={lang} onValueChange={(v) => setLang(v as LangCode)}>
+            <TabsList>
+              {LANGUAGES.map((l) => (
+                <TabsTrigger key={l.code} value={l.code}>
+                  {l.flag} {l.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {LANGUAGES.map((l) => (
+              <TabsContent key={l.code} value={l.code} className="mt-5">
+                <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-soft">
+                  <div className="space-y-2">
+                    <Label htmlFor="video">URL de la vidéo explicative</Label>
+                    <Input
+                      id="video"
+                      disabled={locked}
+                      value={draft.video_url ?? ""}
+                      placeholder="https://…"
                       onChange={(e) =>
-                        setDraft((d) => ({ ...d, [section.key]: e.target.value }) as NoticeRow)
+                        setDraft((d) => ({ ...d, video_url: e.target.value || null }))
                       }
                     />
                   </div>
-                ))}
 
-                <Button onClick={() => save.mutate()} disabled={save.isPending}>
-                  {save.isPending ? "Enregistrement…" : "Enregistrer la notice"}
-                </Button>
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
+                  {NOTICE_SECTIONS.map((section) => (
+                    <div key={String(section.key)} className="space-y-2">
+                      <Label htmlFor={String(section.key)}>{section.label}</Label>
+                      <Textarea
+                        id={String(section.key)}
+                        disabled={locked}
+                        rows={section.long ? 4 : 2}
+                        value={String(draft[section.key] ?? "")}
+                        onChange={(e) =>
+                          setDraft((d) => ({ ...d, [section.key]: e.target.value }) as NoticeRow)
+                        }
+                      />
+                    </div>
+                  ))}
+
+                  <Button onClick={() => save.mutate()} disabled={locked || save.isPending}>
+                    {save.isPending ? "Enregistrement…" : "Enregistrer la notice"}
+                  </Button>
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
         </div>
 
         <aside className="space-y-6">

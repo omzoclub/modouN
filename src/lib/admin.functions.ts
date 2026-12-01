@@ -1,13 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+import { clientError } from "@/lib/server-errors";
 
 const statusSchema = z.enum(["en_attente", "actif", "suspendu"]);
 const roleSchema = z.enum(["admin", "editeur", "laboratoire"]);
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
+/**
+ * UX pre-check only: the database (RLS + admin_* functions) is the real
+ * authority and refuses on its own if this check is bypassed.
+ */
 async function getPermissions(context: Ctx) {
   const [{ data: roles }, { data: profile }] = await Promise.all([
     context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
@@ -17,11 +24,11 @@ async function getPermissions(context: Ctx) {
       .eq("id", context.userId)
       .maybeSingle(),
   ]);
-  const roleList = ((roles ?? []) as { role: string }[]).map((r) => r.role);
+  const roleList = (roles ?? []).map((r) => r.role);
   const active = profile?.account_status === "actif";
-  const isAdmin = roleList.includes("admin");
-  const isEditor = roleList.includes("editeur");
-  return { isAdmin, isEditor, canManageAccounts: active && (isAdmin || isEditor) };
+  const isAdmin = active && roleList.includes("admin");
+  const isEditor = active && roleList.includes("editeur");
+  return { isAdmin, isEditor, canManageAccounts: isAdmin || isEditor };
 }
 
 export const listAccounts = createServerFn({ method: "GET" })
@@ -33,12 +40,14 @@ export const listAccounts = createServerFn({ method: "GET" })
     const [{ data: profiles, error }, { data: roles }, { data: medicines }] = await Promise.all([
       context.supabase
         .from("profiles")
-        .select("id, full_name, organization, job_title, phone, email, entity_type, account_status, approved_at, created_at")
+        .select(
+          "id, full_name, organization, job_title, phone, email, entity_type, account_status, approved_at, created_at",
+        )
         .order("created_at", { ascending: false }),
       context.supabase.from("user_roles").select("user_id, role"),
       context.supabase.from("medicines").select("id, owner_id"),
     ]);
-    if (error) throw new Error(error.message);
+    if (error) throw clientError(error);
 
     const roleMap = new Map<string, string[]>();
     for (const r of roles ?? []) {
@@ -59,62 +68,80 @@ export const listAccounts = createServerFn({ method: "GET" })
 
 export const setAccountStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({ userId: z.string().uuid(), status: statusSchema }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const perms = await getPermissions(context);
-    if (!perms.canManageAccounts) throw new Error("Accès réservé aux administrateurs et éditeurs");
-    if (data.userId === context.userId) throw new Error("Vous ne pouvez pas modifier votre propre compte");
-
-    if (!perms.isAdmin) {
-      const { data: targetRoles } = await context.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", data.userId);
-      const targets = (targetRoles ?? []).map((r: { role: string }) => r.role);
-      if (targets.includes("admin") || targets.includes("editeur")) {
-        throw new Error("Seul un administrateur peut modifier ce compte");
-      }
-    }
-
-    const { error } = await context.supabase
-      .from("profiles")
-      .update({
-        account_status: data.status,
-        approved_at: data.status === "actif" ? new Date().toISOString() : null,
-        approved_by: data.status === "actif" ? context.userId : null,
-      })
-      .eq("id", data.userId);
-    if (error) throw new Error(error.message);
+    const { error } = await context.supabase.rpc("admin_set_account_status", {
+      _target: data.userId,
+      _status: data.status,
+    });
+    if (error) throw clientError(error);
     return { ok: true };
   });
 
 export const setAccountRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({ userId: z.string().uuid(), role: roleSchema, granted: z.boolean() }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const perms = await getPermissions(context);
-    if (!perms.canManageAccounts) throw new Error("Accès réservé aux administrateurs et éditeurs");
-    if (data.userId === context.userId) throw new Error("Vous ne pouvez pas modifier vos propres attributions");
-    if (!perms.isAdmin && data.role !== "laboratoire") {
-      throw new Error("Un éditeur ne peut attribuer que le rôle laboratoire");
-    }
-
-    if (data.granted) {
-      const { error } = await context.supabase
-        .from("user_roles")
-        .insert({ user_id: data.userId, role: data.role });
-      if (error && !error.message.includes("duplicate")) throw new Error(error.message);
-    } else {
-      const { error } = await context.supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", data.userId)
-        .eq("role", data.role);
-      if (error) throw new Error(error.message);
-    }
+    const { error } = await context.supabase.rpc("admin_set_role", {
+      _target: data.userId,
+      _role: data.role,
+      _granted: data.granted,
+    });
+    if (error) throw clientError(error);
     return { ok: true };
+  });
+
+export const listAuditLog = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const perms = await getPermissions(context);
+    if (!perms.isAdmin) throw new Error("Journal réservé aux administrateurs");
+
+    const { data: entries, error } = await context.supabase
+      .from("admin_audit_log")
+      .select("id, action, actor_id, target_user_id, target_medicine_id, details, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw clientError(error);
+
+    const userIds = [
+      ...new Set(
+        (entries ?? [])
+          .flatMap((e) => [e.actor_id, e.target_user_id])
+          .filter((v): v is string => !!v),
+      ),
+    ];
+    const medicineIds = [
+      ...new Set((entries ?? []).map((e) => e.target_medicine_id).filter((v): v is string => !!v)),
+    ];
+    const [{ data: people }, { data: meds }] = await Promise.all([
+      userIds.length
+        ? context.supabase
+            .from("profiles")
+            .select("id, full_name, organization, email")
+            .in("id", userIds)
+        : Promise.resolve({
+            data: [] as { id: string; full_name: string; organization: string; email: string }[],
+          }),
+      medicineIds.length
+        ? context.supabase.from("medicines").select("id, name").in("id", medicineIds)
+        : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    ]);
+    const who = new Map(
+      (people ?? []).map((p) => [p.id, p.full_name || p.organization || p.email || "Compte"]),
+    );
+    const what = new Map((meds ?? []).map((m) => [m.id, m.name]));
+
+    return (entries ?? []).map((e) => ({
+      ...e,
+      actor: e.actor_id ? (who.get(e.actor_id) ?? "Compte supprimé") : "Système",
+      targetUser: e.target_user_id ? (who.get(e.target_user_id) ?? "Compte supprimé") : null,
+      targetMedicine: e.target_medicine_id
+        ? (what.get(e.target_medicine_id) ?? "Médicament supprimé")
+        : null,
+    }));
   });

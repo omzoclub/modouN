@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
 type Props = {
   previewUrl: string | null;
   onUploaded: (path: string | null) => void;
@@ -19,8 +25,9 @@ export function MedicineImageUpload({ previewUrl, onUploaded }: Props) {
   const shown = localPreview ?? previewUrl;
 
   async function handleFile(file: File) {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Choisissez un fichier image (JPG, PNG, WebP)");
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
+      toast.error("Choisissez une image JPG, PNG ou WebP");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -32,7 +39,6 @@ export function MedicineImageUpload({ previewUrl, onUploaded }: Props) {
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData.user?.id;
       if (!userId) throw new Error("Session expirée");
-      const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().slice(0, 5);
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage
         .from("medicine-images")
@@ -66,7 +72,13 @@ export function MedicineImageUpload({ previewUrl, onUploaded }: Props) {
           </div>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
             <ImagePlus className="size-4" />
             {busy ? "Envoi…" : shown ? "Remplacer l'image" : "Ajouter une image"}
           </Button>
@@ -88,8 +100,7 @@ export function MedicineImageUpload({ previewUrl, onUploaded }: Props) {
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
-
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json
+          id: number
+          target_medicine_id: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: never
+          target_medicine_id?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: never
+          target_medicine_id?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       medicines: {
         Row: {
           created_at: string
@@ -29,7 +59,11 @@ export type Database = {
           presentation: string
           published_at: string | null
           reference: string
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: Database["public"]["Enums"]["medicine_status"]
+          submitted_at: string | null
           token: string
           updated_at: string
           version: string
@@ -48,8 +82,12 @@ export type Database = {
           presentation?: string
           published_at?: string | null
           reference?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["medicine_status"]
-          token: string
+          submitted_at?: string | null
+          token?: string
           updated_at?: string
           version?: string
         }
@@ -67,7 +105,11 @@ export type Database = {
           presentation?: string
           published_at?: string | null
           reference?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["medicine_status"]
+          submitted_at?: string | null
           token?: string
           updated_at?: string
           version?: string
@@ -274,6 +316,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_review_medicine: {
+        Args: {
+          _decision: string
+          _medicine: string
+          _note?: string
+          _version?: string | null
+        }
+        Returns: undefined
+      }
+      admin_set_account_status: {
+        Args: {
+          _status: Database["public"]["Enums"]["account_status"]
+          _target: string
+        }
+        Returns: undefined
+      }
+      admin_set_role: {
+        Args: {
+          _granted: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
+      generate_medicine_token: { Args: never; Returns: string }
+      is_admin: { Args: never; Returns: boolean }
       can_manage_accounts: { Args: { _user_id: string }; Returns: boolean }
       can_manage_medicines: { Args: { _user_id: string }; Returns: boolean }
       has_role: {

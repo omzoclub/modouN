@@ -30,8 +30,18 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const DEMO_EMAIL = "demo@noticemed.app";
-const DEMO_PASSWORD = "DemoNoticeMed2026!";
+const MIN_PASSWORD = 12;
+
+/** Same rule as the Supabase Auth password policy (set it there too). */
+function passwordProblem(password: string, email: string) {
+  if (password.length < MIN_PASSWORD) return `Au moins ${MIN_PASSWORD} caractères.`;
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password))
+    return "Mélangez minuscules, majuscules et chiffres.";
+  const local = email.split("@")[0]?.toLowerCase() ?? "";
+  if (local.length >= 4 && password.toLowerCase().includes(local))
+    return "Le mot de passe ne doit pas contenir votre adresse e-mail.";
+  return null;
+}
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -41,6 +51,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [organization, setOrganization] = useState("");
+  const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -53,30 +64,64 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email: mail, password: pass });
     setLoading(null);
     if (error) {
-      toast.error("Connexion impossible", { description: error.message });
+      // Same message whatever the cause, so the form does not reveal which e-mails have an account.
+      const unconfirmed = error.message.toLowerCase().includes("not confirmed");
+      toast.error("Connexion impossible", {
+        description: unconfirmed
+          ? "Confirmez d'abord votre adresse avec le lien reçu par e-mail."
+          : "E-mail ou mot de passe incorrect.",
+      });
       return;
     }
     toast.success("Bienvenue dans votre espace professionnel");
     void navigate({ to: "/dashboard", replace: true });
   }
 
+  async function sendReset() {
+    if (!email.includes("@")) {
+      toast.error("Saisissez d'abord votre adresse e-mail.");
+      return;
+    }
+    setLoading("reset");
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reinitialiser-mot-de-passe`,
+    });
+    setLoading(null);
+    // Always the same answer, whether or not the address has an account.
+    setResetSent(true);
+  }
+
   async function signUp() {
+    const problem = passwordProblem(password, email);
+    if (problem) {
+      toast.error("Mot de passe trop faible", { description: problem });
+      return;
+    }
+    if (fullName.trim().length < 2 || organization.trim().length < 2) {
+      toast.error("Indiquez votre nom et votre laboratoire ou société.");
+      return;
+    }
     setLoading("signup");
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth`,
-        data: { full_name: fullName, organization },
+        data: { full_name: fullName.trim(), organization: organization.trim() },
       },
     });
     setLoading(null);
     if (error) {
-      toast.error("Inscription impossible", { description: error.message });
+      toast.error("Inscription impossible", {
+        description: error.message.toLowerCase().includes("password")
+          ? "Mot de passe refusé : choisissez-en un plus long et moins courant."
+          : "Réessayez dans quelques minutes.",
+      });
       return;
     }
-    toast.success("Compte créé", {
-      description: "Vérifiez votre boîte mail pour confirmer votre adresse.",
+    toast.success("Demande enregistrée", {
+      description:
+        "Si l'adresse est valide, vous recevrez un e-mail de confirmation. Votre compte sera ensuite examiné par l'équipe SPIS.",
     });
   }
 
@@ -157,6 +202,21 @@ function AuthPage() {
                   {loading === "signin" ? <Loader2 className="size-4 animate-spin" /> : null}
                   Se connecter
                 </Button>
+                {resetSent ? (
+                  <p className="text-xs text-muted-foreground" role="status">
+                    Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être
+                    envoyé.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-primary hover:underline"
+                    disabled={loading !== null}
+                    onClick={() => void sendReset()}
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
               </TabsContent>
 
               <TabsContent value="signup" className="mt-6 space-y-4">
@@ -192,11 +252,20 @@ function AuthPage() {
                     id="password-up"
                     type="password"
                     autoComplete="new-password"
+                    minLength={MIN_PASSWORD}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby="password-rule"
                   />
+                  <p id="password-rule" className="text-xs text-muted-foreground">
+                    12 caractères minimum, avec minuscules, majuscules et chiffres.
+                  </p>
                 </div>
-                <Button className="w-full" disabled={loading !== null} onClick={() => void signUp()}>
+                <Button
+                  className="w-full"
+                  disabled={loading !== null}
+                  onClick={() => void signUp()}
+                >
                   {loading === "signup" ? <Loader2 className="size-4 animate-spin" /> : null}
                   Créer mon compte
                 </Button>
@@ -221,32 +290,6 @@ function AuthPage() {
             >
               {loading === "google" ? <Loader2 className="size-4 animate-spin" /> : null}
               Continuer avec Google
-            </Button>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
-            <p className="text-sm font-bold">Compte de démonstration</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Explorez le dashboard avec des données fictives.
-            </p>
-            <dl className="mt-3 space-y-1 text-xs">
-              <div className="flex gap-2">
-                <dt className="text-muted-foreground">Identifiant :</dt>
-                <dd className="font-medium">{DEMO_EMAIL}</dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="text-muted-foreground">Mot de passe :</dt>
-                <dd className="font-medium">{DEMO_PASSWORD}</dd>
-              </div>
-            </dl>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="mt-4 w-full"
-              disabled={loading !== null}
-              onClick={() => void signIn(DEMO_EMAIL, DEMO_PASSWORD)}
-            >
-              Se connecter au compte démo
             </Button>
           </div>
         </div>
