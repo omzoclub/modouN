@@ -240,6 +240,18 @@ SELECT r AS result FROM (VALUES
   $q$INSERT INTO storage.objects (bucket_id, name) VALUES ('medicine-images', '00000000-0000-0000-0000-0000000000c1/x.png')$q$,
   $q$SELECT EXISTS (SELECT 1 FROM storage.objects WHERE name LIKE '00000000-0000-0000-0000-0000000000c1/%')$q$, false)),
 
+-- Media and posology inputs are constrained in the database
+(pg_temp.t('M1 lien audio non https refusé', :L1,
+  $q$UPDATE public.notices SET audio_url = 'javascript:alert(1)' WHERE medicine_id = '00000000-0000-0000-0000-00000000f001'$q$,
+  $q$SELECT EXISTS (SELECT 1 FROM public.notices WHERE audio_url LIKE 'javascript:%')$q$, false)),
+(pg_temp.t('M1 dose hors limites refusée', :L1,
+  $q$UPDATE public.notices SET dose_morning = 40 WHERE medicine_id = '00000000-0000-0000-0000-00000000f001'$q$,
+  $q$SELECT EXISTS (SELECT 1 FROM public.notices WHERE dose_morning = 40)$q$, false)),
+(pg_temp.t('OK  posologie structurée enregistrée', :L1,
+  $q$UPDATE public.notices SET dose_morning = 1, dose_evening = 1, dose_unit = 'comprimé', audio_url = 'https://exemple.sn/a.mp3'
+     WHERE medicine_id = '00000000-0000-0000-0000-00000000f001'$q$,
+  $q$SELECT EXISTS (SELECT 1 FROM public.notices WHERE dose_morning = 1 AND audio_url = 'https://exemple.sn/a.mp3')$q$, true)),
+
 -- Anonymous API calls are never treated as a trusted server context
 (pg_temp.t('ANON un visiteur ne peut rien écrire dans les médicaments', NULL,
   $q$UPDATE public.medicines SET name = 'pirate'$q$,

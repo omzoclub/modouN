@@ -83,12 +83,12 @@ function HowItWorksPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-4">
             {[
               "Créer le médicament et ses informations",
-              "Ajouter les vidéos FR / WO / EN",
-              "Soumettre à validation",
-              "Publier et télécharger le QR code",
+              "Rédiger la notice en français, wolof et anglais, avec vidéo et audio",
+              "Envoyer en validation",
+              "Validation par un pharmacien SPIS, puis publication",
             ].map((t, i) => (
               <div key={t} className="rounded-2xl border border-border bg-card p-6">
-                <span className="font-display text-2xl font-extrabold text-accent">
+                <span className="font-serif text-4xl text-primary" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <p className="mt-3 text-sm leading-relaxed">{t}</p>

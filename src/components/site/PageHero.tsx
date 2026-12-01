@@ -12,16 +12,17 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="bg-hero-glow border-b border-border">
-      <div className="container-page animate-fade-up py-16 md:py-24">
+    <section className="on-night relative overflow-hidden bg-night-glow text-on-night">
+      <div aria-hidden="true" className="grid-lines pointer-events-none absolute inset-0" />
+      <div className="container-page relative animate-fade-up py-16 md:py-24">
         {eyebrow ? (
-          <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-primary uppercase">
-            {eyebrow}
-          </span>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint">{eyebrow}</p>
         ) : null}
-        <h1 className="mt-5 max-w-3xl text-3xl font-extrabold text-balance md:text-5xl">{title}</h1>
+        <h1 className="mt-4 max-w-4xl font-serif text-5xl font-normal leading-[0.98] tracking-tight md:text-7xl">
+          {title}
+        </h1>
         {subtitle ? (
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-on-night-muted md:text-xl">
             {subtitle}
           </p>
         ) : null}

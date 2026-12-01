@@ -156,6 +156,14 @@ export type Database = {
       }
       notices: {
         Row: {
+          audio_url: string | null
+          dose_evening: number | null
+          dose_morning: number | null
+          dose_noon: number | null
+          dose_unit: string
+          intake_note: string
+          max_per_day: number | null
+          min_interval_hours: number | null
           contraindications: string
           created_at: string
           description: string
@@ -173,6 +181,14 @@ export type Database = {
           video_url: string | null
         }
         Insert: {
+          audio_url?: string | null
+          dose_evening?: number | null
+          dose_morning?: number | null
+          dose_noon?: number | null
+          dose_unit?: string
+          intake_note?: string
+          max_per_day?: number | null
+          min_interval_hours?: number | null
           contraindications?: string
           created_at?: string
           description?: string
@@ -190,6 +206,14 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          audio_url?: string | null
+          dose_evening?: number | null
+          dose_morning?: number | null
+          dose_noon?: number | null
+          dose_unit?: string
+          intake_note?: string
+          max_per_day?: number | null
+          min_interval_hours?: number | null
           contraindications?: string
           created_at?: string
           description?: string

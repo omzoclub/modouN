@@ -1,8 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -141,159 +142,161 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <header className="border-b border-border bg-background">
-        <div className="container-page flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-sm font-bold">
-            <ShieldCheck className="size-5 text-primary" />
-            SP<span className="text-primary">IS</span>
-          </Link>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/">Retour au site</Link>
-          </Button>
-        </div>
-      </header>
+    <AuthLayout
+      title={
+        <>
+          Espace <em className="text-primary">professionnel</em>
+        </>
+      }
+      subtitle="Réservé aux laboratoires, fabricants et distributeurs pharmaceutiques."
+    >
+      <div className="rounded-3xl bg-card p-6 shadow-soft md:p-8">
+        <Tabs defaultValue="signin">
+          <TabsList className="h-12 w-full rounded-xl">
+            <TabsTrigger value="signin" className="flex-1">
+              Connexion
+            </TabsTrigger>
+            <TabsTrigger value="signup" className="flex-1">
+              Créer un compte
+            </TabsTrigger>
+          </TabsList>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-12">
-        <div className="w-full max-w-md">
-          <h1 className="font-display text-3xl font-extrabold">Espace professionnel</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Réservé aux laboratoires, fabricants et distributeurs pharmaceutiques.
-          </p>
-
-          <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
-            <Tabs defaultValue="signin">
-              <TabsList className="w-full">
-                <TabsTrigger value="signin" className="flex-1">
-                  Connexion
-                </TabsTrigger>
-                <TabsTrigger value="signup" className="flex-1">
-                  Créer un compte
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="signin" className="mt-6 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Adresse e-mail professionnelle</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="vous@laboratoire.com"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Mot de passe</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-                <Button
-                  className="w-full"
-                  disabled={loading !== null}
-                  onClick={() => void signIn(email, password)}
-                >
-                  {loading === "signin" ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Se connecter
-                </Button>
-                {resetSent ? (
-                  <p className="text-xs text-muted-foreground" role="status">
-                    Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être
-                    envoyé.
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-primary hover:underline"
-                    disabled={loading !== null}
-                    onClick={() => void sendReset()}
-                  >
-                    Mot de passe oublié ?
-                  </button>
-                )}
-              </TabsContent>
-
-              <TabsContent value="signup" className="mt-6 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="fullName">Nom et prénom</Label>
-                  <Input
-                    id="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="organization">Laboratoire / société</Label>
-                  <Input
-                    id="organization"
-                    value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email-up">Adresse e-mail professionnelle</Label>
-                  <Input
-                    id="email-up"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password-up">Mot de passe</Label>
-                  <Input
-                    id="password-up"
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={MIN_PASSWORD}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    aria-describedby="password-rule"
-                  />
-                  <p id="password-rule" className="text-xs text-muted-foreground">
-                    12 caractères minimum, avec minuscules, majuscules et chiffres.
-                  </p>
-                </div>
-                <Button
-                  className="w-full"
-                  disabled={loading !== null}
-                  onClick={() => void signUp()}
-                >
-                  {loading === "signup" ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Créer mon compte
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Toute publication de notice reste soumise au processus de vérification et de
-                  validation réglementaire applicable.
-                </p>
-              </TabsContent>
-            </Tabs>
-
-            <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
-              ou
-              <span className="h-px flex-1 bg-border" />
-            </div>
-
-            <Button
-              variant="outline"
-              className="w-full"
-              disabled={loading !== null}
-              onClick={() => void signInWithGoogle()}
+          <TabsContent value="signin" className="mt-6">
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void signIn(email, password);
+              }}
             >
-              {loading === "google" ? <Loader2 className="size-4 animate-spin" /> : null}
-              Continuer avec Google
-            </Button>
-          </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Adresse e-mail professionnelle</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="vous@laboratoire.com"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Mot de passe</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" size="lg" className="w-full" disabled={loading !== null}>
+                {loading === "signin" ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Se connecter
+              </Button>
+              {resetSent ? (
+                <p className="text-xs text-muted-foreground" role="status">
+                  Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être
+                  envoyé.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="min-h-11 text-sm font-semibold text-primary underline underline-offset-4 hover:no-underline"
+                  disabled={loading !== null}
+                  onClick={() => void sendReset()}
+                >
+                  Mot de passe oublié ?
+                </button>
+              )}
+            </form>
+          </TabsContent>
+
+          <TabsContent value="signup" className="mt-6">
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void signUp();
+              }}
+            >
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Nom et prénom</Label>
+                <Input
+                  id="fullName"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="organization">Laboratoire / société</Label>
+                <Input
+                  id="organization"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email-up">Adresse e-mail professionnelle</Label>
+                <Input
+                  id="email-up"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password-up">Mot de passe</Label>
+                <Input
+                  id="password-up"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={MIN_PASSWORD}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  aria-describedby="password-rule"
+                />
+                <p id="password-rule" className="text-xs text-muted-foreground">
+                  12 caractères minimum, avec minuscules, majuscules et chiffres.
+                </p>
+              </div>
+              <Button type="submit" size="lg" className="w-full" disabled={loading !== null}>
+                {loading === "signup" ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Créer mon compte
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Toute publication de notice reste soumise au processus de vérification et de
+                validation réglementaire applicable.
+              </p>
+            </form>
+          </TabsContent>
+        </Tabs>
+
+        <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          ou
+          <span className="h-px flex-1 bg-border" />
         </div>
-      </main>
-    </div>
+
+        <Button
+          variant="outline"
+          size="lg"
+          className="w-full"
+          disabled={loading !== null}
+          onClick={() => void signInWithGoogle()}
+        >
+          {loading === "google" ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
+          Continuer avec Google
+        </Button>
+      </div>
+    </AuthLayout>
   );
 }

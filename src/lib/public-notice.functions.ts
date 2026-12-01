@@ -28,7 +28,7 @@ export const getPublicNotice = createServerFn({ method: "GET" })
     const { data: notices, error: noticeError } = await supabase
       .from("notices")
       .select(
-        "id, language, video_url, description, indications, usage, posology, contraindications, precautions, side_effects, storage, is_published",
+        "id, language, video_url, audio_url, description, indications, usage, posology, contraindications, precautions, side_effects, storage, is_published, dose_morning, dose_noon, dose_evening, dose_unit, min_interval_hours, max_per_day, intake_note",
       )
       .eq("medicine_id", medicine.id)
       .eq("is_published", true);
