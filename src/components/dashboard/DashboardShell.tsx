@@ -1,6 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, LayoutDashboard, LogOut, Menu, Pill, ShieldCheck, Users } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardCheck,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Pill,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,13 +24,22 @@ const NAV = [
   { to: "/dashboard/statistiques", label: "Statistiques", icon: BarChart3, exact: true },
 ] as const;
 
-const ADMIN_NAV = [
+const ACCOUNTS_NAV = [
   { to: "/dashboard/utilisateurs", label: "Utilisateurs", icon: Users, exact: true },
+] as const;
+
+const ADMIN_ONLY_NAV = [
+  { to: "/dashboard/validation", label: "Validation", icon: ClipboardCheck, exact: true },
+  { to: "/dashboard/journal", label: "Journal", icon: History, exact: true },
 ] as const;
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const access = useAccess();
-  const items = (access.data?.isAdmin || access.data?.isEditor) ? [...NAV, ...ADMIN_NAV] : NAV;
+  const items = [
+    ...NAV,
+    ...(access.data?.canManageAccounts ? ACCOUNTS_NAV : []),
+    ...(access.data?.isAdmin && access.data.status === "actif" ? ADMIN_ONLY_NAV : []),
+  ];
   return (
     <nav className="flex flex-col gap-1">
       {items.map((item) => (
@@ -76,7 +95,12 @@ export function DashboardShell({
         <div className="mt-8 flex-1">
           <NavLinks />
         </div>
-        <Button variant="ghost" size="sm" className="justify-start" onClick={() => void handleSignOut()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-start"
+          onClick={() => void handleSignOut()}
+        >
           <LogOut className="size-4" /> Se déconnecter
         </Button>
       </aside>

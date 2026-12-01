@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** Images live in the uploader's own folder: <userId>/<uuid>.<ext> */
+export function imagePathFor(userId: string) {
+  return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp)$`);
+}
+
 export const medicineFields = z.object({
   name: z.string().min(2).max(160),
   generic_name: z.string().max(160).default(""),
@@ -16,7 +21,13 @@ export const medicineFields = z.object({
 export const noticeFields = z.object({
   medicineId: z.string().uuid(),
   language: z.enum(["fr", "wo", "en"]),
-  video_url: z.string().max(600).nullable().default(null),
+  video_url: z
+    .string()
+    .max(600)
+    .url()
+    .refine((u) => u.startsWith("https://"), "La vidéo doit être une adresse https://")
+    .nullable()
+    .default(null),
   description: z.string().max(4000).default(""),
   indications: z.string().max(4000).default(""),
   usage: z.string().max(4000).default(""),

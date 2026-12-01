@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
 export const getPublicNotice = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) => z.object({ token: z.string().min(1).max(24) }).parse(data))
+  .validator((data: unknown) => z.object({ token: z.string().min(1).max(24) }).parse(data))
   .handler(async ({ data }) => {
     const supabase = createClient<Database>(
       process.env["SUPABASE_URL"]!,
@@ -48,7 +48,7 @@ export const getPublicNotice = createServerFn({ method: "GET" })
   });
 
 export const recordScan = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z
       .object({ medicineId: z.string().uuid(), language: z.enum(["fr", "wo", "en"]).nullable() })
       .parse(data),
