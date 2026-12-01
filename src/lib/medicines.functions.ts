@@ -23,17 +23,25 @@ export const listMedicines = createServerFn({ method: "GET" })
 
     const ids = (data ?? []).map((m) => m.id);
     const counts = new Map<string, number>();
+    const languages = new Map<string, string[]>();
     if (ids.length > 0) {
-      const { data: scans } = await context.supabase
-        .from("scans")
-        .select("medicine_id")
-        .in("medicine_id", ids);
+      const [{ data: scans }, { data: notices }] = await Promise.all([
+        context.supabase.from("scans").select("medicine_id").in("medicine_id", ids),
+        context.supabase.from("notices").select("medicine_id, language").in("medicine_id", ids),
+      ]);
       for (const scan of scans ?? []) {
         counts.set(scan.medicine_id, (counts.get(scan.medicine_id) ?? 0) + 1);
       }
+      for (const n of notices ?? []) {
+        languages.set(n.medicine_id, [...(languages.get(n.medicine_id) ?? []), n.language]);
+      }
     }
 
-    return (data ?? []).map((m) => ({ ...m, scanCount: counts.get(m.id) ?? 0 }));
+    return (data ?? []).map((m) => ({
+      ...m,
+      scanCount: counts.get(m.id) ?? 0,
+      languages: languages.get(m.id) ?? [],
+    }));
   });
 
 export const getMedicine = createServerFn({ method: "GET" })

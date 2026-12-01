@@ -53,7 +53,7 @@ function ProjectPage() {
             <ul className="mt-8 space-y-4">
               {PRINCIPLES.map((p) => (
                 <li key={p} className="flex gap-3 text-sm leading-relaxed">
-                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-accent" />
+                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
                   <span>{p}</span>
                 </li>
               ))}

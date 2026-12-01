@@ -28,7 +28,9 @@ export const getPublicNotice = createServerFn({ method: "GET" })
     const { data: notices, error: noticeError } = await supabase
       .from("notices")
       .select(
-        "id, language, video_url, description, indications, usage, posology, contraindications, precautions, side_effects, storage, is_published",
+        // "*" so the page keeps working whether or not the posology/audio
+        // migration has been applied yet (every notices column is public content).
+        "*",
       )
       .eq("medicine_id", medicine.id)
       .eq("is_published", true);

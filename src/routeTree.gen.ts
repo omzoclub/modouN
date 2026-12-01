@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ExempleRouteImport } from './routes/exemple'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAProposRouteImport } from './routes/_site/a-propos'
@@ -43,6 +44,11 @@ const SiteRoute = SiteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExempleRoute = ExempleRouteImport.update({
+  id: '/exemple',
+  path: '/exemple',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
@@ -152,6 +158,7 @@ const AuthenticatedDashboardMedicamentsNouveauRoute =
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/auth': typeof AuthRoute
+  '/exemple': typeof ExempleRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/a-propos': typeof SiteAProposRoute
   '/conditions': typeof SiteConditionsRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/auth': typeof AuthRoute
+  '/exemple': typeof ExempleRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/a-propos': typeof SiteAProposRoute
   '/conditions': typeof SiteConditionsRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/exemple': typeof ExempleRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/_site/a-propos': typeof SiteAProposRoute
   '/_site/conditions': typeof SiteConditionsRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/exemple'
     | '/reinitialiser-mot-de-passe'
     | '/a-propos'
     | '/conditions'
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/exemple'
     | '/reinitialiser-mot-de-passe'
     | '/a-propos'
     | '/conditions'
@@ -268,6 +279,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/_site'
     | '/auth'
+    | '/exemple'
     | '/reinitialiser-mot-de-passe'
     | '/_site/a-propos'
     | '/_site/conditions'
@@ -293,6 +305,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SiteRoute: typeof SiteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ExempleRoute: typeof ExempleRoute
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
   MTokenRoute: typeof MTokenRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemple': {
+      id: '/exemple'
+      path: '/exemple'
+      fullPath: '/exemple'
+      preLoaderRoute: typeof ExempleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reinitialiser-mot-de-passe': {
@@ -516,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SiteRoute: SiteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ExempleRoute: ExempleRoute,
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
   MTokenRoute: MTokenRoute,
 }

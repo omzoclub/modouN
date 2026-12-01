@@ -25,6 +25,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { NoticeEditorForm } from "@/components/dashboard/NoticeEditorForm";
+import { NoticeView, type NoticeContent } from "@/components/notice/NoticeView";
 import { useAccess } from "@/hooks/useAccess";
 import {
   deleteMedicine,
@@ -36,8 +38,8 @@ import {
 import { reviewMedicine } from "@/lib/review.functions";
 import {
   emptyNotice,
+  LANGUAGE_NATIVE,
   LANGUAGES,
-  NOTICE_SECTIONS,
   STATUS_LABEL,
   type LangCode,
   type MedicineStatus,
@@ -89,7 +91,8 @@ function MedicineDetailPage() {
   useEffect(() => {
     const existing = (data?.notices ?? []).find((n) => n.language === lang) as
       NoticeRow | undefined;
-    setDraft(existing ? { ...existing } : emptyNotice(lang));
+    // Merge over an empty notice so fields added later always have a value.
+    setDraft(existing ? { ...emptyNotice(lang), ...existing } : emptyNotice(lang));
   }, [data, lang]);
 
   const save = useMutation({
@@ -108,6 +111,14 @@ function MedicineDetailPage() {
           side_effects: draft.side_effects,
           storage: draft.storage,
           is_published: false,
+          audio_url: draft.audio_url,
+          dose_morning: draft.dose_morning,
+          dose_noon: draft.dose_noon,
+          dose_evening: draft.dose_evening,
+          dose_unit: draft.dose_unit,
+          min_interval_hours: draft.min_interval_hours,
+          max_per_day: draft.max_per_day,
+          intake_note: draft.intake_note,
         },
       }),
     onSuccess: () => {
@@ -391,7 +402,7 @@ function MedicineDetailPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-6">
           <div className="space-y-2 rounded-2xl border border-border bg-card p-6 shadow-soft">
             <Label htmlFor="med-name">Nom du médicament</Label>
@@ -435,54 +446,72 @@ function MedicineDetailPage() {
             )}
           </div>
           <Tabs value={lang} onValueChange={(v) => setLang(v as LangCode)}>
-            <TabsList>
+            <TabsList aria-label="Langue de la notice" className="h-12 rounded-xl">
               {LANGUAGES.map((l) => (
-                <TabsTrigger key={l.code} value={l.code}>
-                  {l.flag} {l.label}
+                <TabsTrigger
+                  key={l.code}
+                  value={l.code}
+                  lang={LANGUAGE_NATIVE[l.code].html}
+                  className="px-4"
+                >
+                  {LANGUAGE_NATIVE[l.code].label}
+                  {data.notices.some((n) => n.language === l.code) ? null : (
+                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                      · à rédiger
+                    </span>
+                  )}
                 </TabsTrigger>
               ))}
             </TabsList>
             {LANGUAGES.map((l) => (
-              <TabsContent key={l.code} value={l.code} className="mt-5">
-                <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-soft">
-                  <div className="space-y-2">
-                    <Label htmlFor="video">URL de la vidéo explicative</Label>
-                    <Input
-                      id="video"
-                      disabled={locked}
-                      value={draft.video_url ?? ""}
-                      placeholder="https://…"
-                      onChange={(e) =>
-                        setDraft((d) => ({ ...d, video_url: e.target.value || null }))
-                      }
-                    />
-                  </div>
-
-                  {NOTICE_SECTIONS.map((section) => (
-                    <div key={String(section.key)} className="space-y-2">
-                      <Label htmlFor={String(section.key)}>{section.label}</Label>
-                      <Textarea
-                        id={String(section.key)}
-                        disabled={locked}
-                        rows={section.long ? 4 : 2}
-                        value={String(draft[section.key] ?? "")}
-                        onChange={(e) =>
-                          setDraft((d) => ({ ...d, [section.key]: e.target.value }) as NoticeRow)
-                        }
-                      />
-                    </div>
-                  ))}
-
-                  <Button onClick={() => save.mutate()} disabled={locked || save.isPending}>
-                    {save.isPending ? "Enregistrement…" : "Enregistrer la notice"}
-                  </Button>
-                </div>
+              <TabsContent key={l.code} value={l.code} className="mt-4">
+                <NoticeEditorForm
+                  lang={l.code}
+                  draft={draft}
+                  setDraft={setDraft}
+                  locked={locked}
+                  saving={save.isPending}
+                  onSave={() => save.mutate()}
+                />
               </TabsContent>
             ))}
           </Tabs>
         </div>
 
-        <aside className="space-y-6">
+        <aside
+          aria-label="Aperçu, QR code et historique"
+          className="space-y-5 xl:sticky xl:top-6 xl:self-start"
+        >
+          <section aria-labelledby="preview-title">
+            <h2
+              id="preview-title"
+              className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+            >
+              Aperçu patient, en direct
+            </h2>
+            <div className="mx-auto max-w-[340px] rounded-[2.6rem] bg-night p-2.5 shadow-lift">
+              <div
+                className="h-[560px] overflow-y-auto overscroll-contain rounded-[2.1rem]"
+                tabIndex={0}
+                aria-label="Aperçu de la notice"
+              >
+                <NoticeView
+                  mode="preview"
+                  language={lang}
+                  onLanguageChange={setLang}
+                  verified={medicine.status === "publie"}
+                  imageUrl={data.imageUrl ?? null}
+                  medicine={{ ...medicine, published_at: medicine.published_at }}
+                  notices={[
+                    ...data.notices
+                      .filter((n) => n.language !== lang)
+                      .map((n) => n as unknown as NoticeContent),
+                    { ...draft, language: lang },
+                  ]}
+                />
+              </div>
+            </div>
+          </section>
           <div className="rounded-2xl border border-border bg-card p-5 text-center shadow-soft">
             <h2 className="font-bold">QR code</h2>
             <div ref={qrRef} className="mt-4 flex justify-center rounded-xl bg-white p-4">

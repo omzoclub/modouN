@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button";
 export function PendingAccountNotice({ status }: { status: string }) {
   const suspended = status === "suspendu";
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+    <div className="rounded-3xl bg-card p-6 shadow-soft">
       <div className="flex items-start gap-4">
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-            suspended ? "bg-destructive/10 text-destructive" : "bg-warning/15 text-warning-foreground"
+            suspended ? "bg-destructive/10 text-destructive" : "bg-amber-soft text-amber-ink"
           }`}
         >
           {suspended ? <ShieldAlert className="size-5" /> : <Clock className="size-5" />}
         </span>
         <div className="min-w-0">
-          <p className="font-display text-base font-bold">
+          <p className="text-base font-semibold">
             {suspended ? "Compte suspendu" : "Compte en attente de validation"}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">

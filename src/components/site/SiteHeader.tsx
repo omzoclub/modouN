@@ -1,17 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ShieldCheck } from "lucide-react";
+import { ArrowRight, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
-  { to: "/", label: "Accueil" },
-  { to: "/projet", label: "Le projet" },
   { to: "/fonctionnement", label: "Comment ça marche" },
-  { to: "/professionnels", label: "Professionnels" },
-  { to: "/a-propos", label: "À propos" },
+  { to: "/exemple", label: "Voir un exemple" },
+  { to: "/professionnels", label: "Laboratoires" },
+  { to: "/projet", label: "Le projet" },
   { to: "/faq", label: "FAQ" },
 ] as const;
 
@@ -27,75 +27,86 @@ export function SiteHeader() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const cta = signedIn
+    ? { to: "/dashboard" as const, label: "Mon espace" }
+    : { to: "/auth" as const, label: "Espace laboratoire" };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-lg">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="bg-deep flex size-9 items-center justify-center rounded-xl text-primary-foreground">
-            <ShieldCheck className="size-5" />
-          </span>
-          <span className="font-display text-base leading-tight font-extrabold">
-            SP<span className="text-primary">IS</span>
-          </span>
+    <header className="on-night sticky top-0 z-50 border-b border-white/10 bg-night/90 text-on-night backdrop-blur-xl">
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4">
+        <Link to="/" aria-label="SPIS, accueil" className="rounded-lg">
+          <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: item.to === "/" }}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              activeProps={{ className: "text-foreground bg-muted" }}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Navigation principale" className="hidden lg:block">
+          <ul className="flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.06] p-1">
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  className="block rounded-full px-4 py-2 text-[0.95rem] text-on-night-muted transition-colors hover:text-on-night"
+                  activeProps={{ className: "bg-white/[0.12] !text-on-night" }}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/contact">Contact</Link>
+        <div className="hidden lg:block">
+          <Button asChild className="rounded-full bg-white text-night hover:bg-white/90">
+            <Link to={cta.to}>
+              {cta.label} <ArrowRight aria-hidden="true" />
+            </Link>
           </Button>
-          {signedIn ? (
-            <Button asChild size="sm">
-              <Link to="/dashboard">Mon tableau de bord</Link>
-            </Button>
-          ) : (
-            <Button asChild size="sm">
-              <Link to="/auth">Espace professionnel</Link>
-            </Button>
-          )}
         </div>
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild className="lg:hidden">
-            <Button variant="outline" size="icon" aria-label="Ouvrir le menu">
-              <Menu className="size-5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Ouvrir le menu"
+              className="text-on-night hover:bg-white/10 hover:text-on-night"
+            >
+              <Menu className="!size-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-[86vw] max-w-sm p-6">
-            <nav className="mt-8 flex flex-col gap-1">
-              {[...NAV, { to: "/contact", label: "Contact" } as const].map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  activeProps={{ className: "text-foreground bg-muted" }}
-                  activeOptions={{ exact: item.to === "/" }}
-                >
-                  {item.label}
-                </Link>
-              ))}
+          <SheetContent
+            side="right"
+            className="w-[86vw] max-w-sm border-white/10 bg-night p-6 text-on-night"
+          >
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <nav aria-label="Navigation principale" className="mt-10">
+              <ul className="flex flex-col gap-1">
+                {[
+                  { to: "/" as const, label: "Accueil" },
+                  ...NAV,
+                  { to: "/contact" as const, label: "Contact" },
+                ].map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      activeOptions={{ exact: item.to === "/" }}
+                      className="block rounded-xl px-3 py-3 text-lg text-on-night-muted hover:bg-white/10 hover:text-on-night"
+                      activeProps={{ className: "bg-white/10 !text-on-night" }}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
-            <Button asChild className="mt-6 w-full" onClick={() => setOpen(false)}>
-              {signedIn ? (
-                <Link to="/dashboard">Mon tableau de bord</Link>
-              ) : (
-                <Link to="/auth">Espace professionnel</Link>
-              )}
+            <Button
+              asChild
+              variant="mint"
+              size="lg"
+              className="mt-6 w-full"
+              onClick={() => setOpen(false)}
+            >
+              <Link to={cta.to}>{cta.label}</Link>
             </Button>
           </SheetContent>
         </Sheet>

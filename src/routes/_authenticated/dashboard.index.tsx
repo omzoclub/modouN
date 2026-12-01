@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, FileText, Languages, Pill, Plus, ScanLine } from "lucide-react";
+import { BarChart3, Plus } from "lucide-react";
 
 import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/useAccess";
 import { getDashboardSummary } from "@/lib/medicines.functions";
-import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
+import { type MedicineStatus } from "@/lib/notice-shared";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
@@ -40,22 +41,24 @@ function DashboardHome() {
   const languages = new Set((data?.notices ?? []).map((n) => n.language)).size;
   const scans = data?.scans.length ?? 0;
 
-  const stats = [
-    { label: "Médicaments", value: medicines.length, icon: Pill },
-    { label: "Notices publiées", value: published, icon: FileText },
-    { label: "Langues couvertes", value: languages, icon: Languages },
-    { label: "Consultations QR", value: scans, icon: ScanLine },
-  ];
+  const submitted = medicines.filter((m) => m.status === "soumis").length;
+  const drafts = medicines.filter((m) => m.status === "brouillon").length;
+  const scansByLang = (["wo", "fr", "en"] as const).map((code) => ({
+    code,
+    count: (data?.scans ?? []).filter((x) => x.language === code).length,
+  }));
+  const wolofShare = scans > 0 ? Math.round(((scansByLang[0]?.count ?? 0) / scans) * 100) : 0;
+  const firstName = data?.profile?.full_name?.split(" ")[0];
 
   return (
     <DashboardShell
-      title={`Bonjour${data?.profile?.full_name ? `, ${data.profile.full_name}` : ""}`}
+      title={`Bonjour${firstName ? `, ${firstName}` : ""}`}
       description={data?.profile?.organization || "Espace professionnel"}
       actions={
         canManage ? (
-          <Button asChild size="sm">
+          <Button asChild variant="night">
             <Link to="/dashboard/medicaments/nouveau">
-              <Plus className="size-4" /> Nouveau médicament
+              <Plus aria-hidden="true" /> Nouveau médicament
             </Link>
           </Button>
         ) : null
@@ -67,25 +70,75 @@ function DashboardHome() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">{stat.label}</span>
-              <stat.icon className="size-4 text-primary" />
-            </div>
-            {isPending ? (
-              <Skeleton className="mt-3 h-9 w-16" />
-            ) : (
-              <p className="font-display mt-2 text-3xl font-extrabold">{stat.value}</p>
-            )}
+      <section aria-label="Indicateurs" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="on-night relative overflow-hidden rounded-3xl bg-night p-5 text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-[radial-gradient(closest-side,rgb(22_160_107/0.5),transparent)]"
+          />
+          <p className="relative text-sm text-on-night-muted">Consultations par QR code</p>
+          {isPending ? (
+            <Skeleton className="relative mt-3 h-11 w-24 bg-white/10" />
+          ) : (
+            <p className="relative mt-1 font-serif text-5xl leading-none">
+              {scans.toLocaleString("fr-FR")}
+            </p>
+          )}
+          <p className="relative mt-3 text-xs text-mint">anonymes, toutes notices confondues</p>
+        </div>
+        <div className="rounded-3xl bg-card p-5 shadow-soft">
+          <p className="text-sm text-muted-foreground">Lectures en wolof</p>
+          <p className="mt-1 font-serif text-5xl leading-none">
+            {isPending ? "—" : `${wolofShare} %`}
+          </p>
+          <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-muted">
+            {scansByLang.map((l, i) => (
+              <span
+                key={l.code}
+                style={{ width: scans ? `${(l.count / scans) * 100}%` : "0%" }}
+                className={["bg-primary", "bg-[#7fc9a4]", "bg-[#c9d8d0]"][i]}
+              />
+            ))}
           </div>
-        ))}
-      </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Wolof {scansByLang[0]?.count ?? 0} · Français {scansByLang[1]?.count ?? 0} · English{" "}
+            {scansByLang[2]?.count ?? 0}
+          </p>
+        </div>
+        <div className="rounded-3xl bg-card p-5 shadow-soft">
+          <p className="text-sm text-muted-foreground">Notices publiées</p>
+          <p className="mt-1 font-serif text-5xl leading-none">
+            {isPending ? "—" : published}
+            <span className="font-sans text-xl text-muted-foreground"> / {medicines.length}</span>
+          </p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {drafts} brouillon{drafts > 1 ? "s" : ""} · {languages} langue{languages > 1 ? "s" : ""}{" "}
+            couverte
+            {languages > 1 ? "s" : ""}
+          </p>
+        </div>
+        <div
+          className={
+            submitted > 0 ? "rounded-3xl bg-amber-soft p-5" : "rounded-3xl bg-card p-5 shadow-soft"
+          }
+        >
+          <p className={submitted > 0 ? "text-sm text-amber-ink" : "text-sm text-muted-foreground"}>
+            En validation
+          </p>
+          <p className="mt-1 font-serif text-5xl leading-none">{isPending ? "—" : submitted}</p>
+          <p
+            className={
+              submitted > 0 ? "mt-3 text-xs text-amber-ink" : "mt-3 text-xs text-muted-foreground"
+            }
+          >
+            chez le pharmacien validateur
+          </p>
+        </div>
+      </section>
 
-      <section className="mt-8 rounded-2xl border border-border bg-card shadow-soft">
+      <section className="mt-6 rounded-3xl bg-card shadow-soft">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="font-bold">Activité récente</h2>
+          <h2 className="text-lg font-semibold">Activité récente</h2>
           <Button asChild variant="ghost" size="sm">
             <Link to="/dashboard/medicaments">Tout voir</Link>
           </Button>
@@ -112,9 +165,7 @@ function DashboardHome() {
                   </Link>
                   <p className="text-xs text-muted-foreground">Code QR : {m.token}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                  {STATUS_LABEL[m.status as MedicineStatus]}
-                </span>
+                <StatusBadge status={m.status as MedicineStatus} className="shrink-0" />
               </li>
             ))
           )}

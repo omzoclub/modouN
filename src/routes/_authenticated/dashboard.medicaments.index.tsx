@@ -1,17 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Plus, QrCode, ScanLine } from "lucide-react";
+import { Plus, QrCode } from "lucide-react";
 import { useState } from "react";
 
 import { PendingAccountNotice } from "@/components/dashboard/AccountGate";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { LanguageChips, StatusBadge } from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/useAccess";
 import { listMedicines } from "@/lib/medicines.functions";
-import { STATUS_LABEL, type MedicineStatus } from "@/lib/notice-shared";
+import { type MedicineStatus } from "@/lib/notice-shared";
 
 export const Route = createFileRoute("/_authenticated/dashboard/medicaments/")({
   head: () => ({
@@ -26,12 +27,6 @@ export const Route = createFileRoute("/_authenticated/dashboard/medicaments/")({
   }),
   component: MedicinesPage,
 });
-
-const STATUS_CLASS: Record<MedicineStatus, string> = {
-  brouillon: "bg-muted text-muted-foreground",
-  soumis: "bg-warning/15 text-warning-foreground",
-  publie: "bg-secondary/15 text-secondary",
-};
 
 function MedicinesPage() {
   const access = useAccess();
@@ -55,9 +50,9 @@ function MedicinesPage() {
       description="Fiches, notices multilingues et QR codes"
       actions={
         canManage ? (
-          <Button asChild size="sm">
+          <Button asChild variant="night">
             <Link to="/dashboard/medicaments/nouveau">
-              <Plus className="size-4" /> Nouveau
+              <Plus aria-hidden="true" /> Nouveau médicament
             </Link>
           </Button>
         ) : null
@@ -69,64 +64,105 @@ function MedicinesPage() {
         </div>
       ) : null}
 
-      <Input
-        placeholder="Rechercher un médicament, un code QR ou une référence…"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="max-w-md"
-      />
+      <div className="max-w-md">
+        <label htmlFor="medicine-search" className="sr-only">
+          Rechercher un médicament
+        </label>
+        <Input
+          id="medicine-search"
+          type="search"
+          placeholder="Rechercher un nom, un code QR ou une référence…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+      <div className="mt-5 overflow-hidden rounded-3xl bg-card shadow-soft">
         {isPending ? (
-          <div className="space-y-3 p-5">
+          <div className="space-y-3 p-5" aria-busy="true" aria-label="Chargement des médicaments">
             <Skeleton className="h-6 w-full" />
             <Skeleton className="h-6 w-full" />
             <Skeleton className="h-6 w-2/3" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="p-10 text-center">
-            <QrCode className="mx-auto size-8 text-muted-foreground" />
-            <p className="mt-4 font-semibold">Aucun médicament</p>
+          <div className="p-12 text-center">
+            <QrCode className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-4 font-semibold">{search ? "Aucun résultat" : "Aucun médicament"}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Créez une fiche pour générer automatiquement son QR code.
+              {search
+                ? "Essayez un autre nom ou un autre code."
+                : "Créez une fiche : son QR code est généré automatiquement."}
             </p>
-            <Button asChild className="mt-6" size="sm">
-              <Link to="/dashboard/medicaments/nouveau">Créer un médicament</Link>
-            </Button>
+            {canManage && !search ? (
+              <Button asChild className="mt-6">
+                <Link to="/dashboard/medicaments/nouveau">Créer un médicament</Link>
+              </Button>
+            ) : null}
           </div>
         ) : (
-          <ul className="divide-y divide-border">
-            {rows.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to="/dashboard/medicaments/$id"
-                    params={{ id: m.id }}
-                    className="font-semibold hover:text-primary"
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
+              <caption className="sr-only">
+                Vos médicaments, leurs langues, leur statut et leurs consultations
+              </caption>
+              <thead className="bg-surface text-left text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Médicament
+                  </th>
+                  <th scope="col" className="px-3 py-3 font-medium">
+                    Code
+                  </th>
+                  <th scope="col" className="px-3 py-3 font-medium">
+                    Langues
+                  </th>
+                  <th scope="col" className="px-3 py-3 font-medium">
+                    Statut
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right font-medium">
+                    Consultations
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Mise à jour
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((m) => (
+                  <tr
+                    key={m.id}
+                    className="border-t border-border transition-colors hover:bg-surface/70"
                   >
-                    {m.name}
-                  </Link>
-                  <p className="text-xs text-muted-foreground">
-                    {m.generic_name || "—"} · {m.dosage || "—"} · Réf. {m.reference || "—"}
-                  </p>
-                </div>
-                <span className="rounded-lg bg-muted px-2.5 py-1 font-mono text-xs">{m.token}</span>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <ScanLine className="size-3.5" /> {m.scanCount}
-                </span>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_CLASS[m.status as MedicineStatus]}`}
-                >
-                  {STATUS_LABEL[m.status as MedicineStatus]}
-                </span>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/dashboard/medicaments/$id" params={{ id: m.id }}>
-                    Gérer
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
+                    <td className="px-5 py-3.5">
+                      <Link
+                        to="/dashboard/medicaments/$id"
+                        params={{ id: m.id }}
+                        className="font-semibold underline-offset-4 hover:text-primary hover:underline"
+                      >
+                        {m.name}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        {[m.generic_name, m.dosage, m.form].filter(Boolean).join(" · ") || "—"}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3.5 font-mono text-[13px] tracking-[0.06em]">
+                      {m.token}
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <LanguageChips present={m.languages} />
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <StatusBadge status={m.status as MedicineStatus} />
+                    </td>
+                    <td className="px-3 py-3.5 text-right tabular-nums">{m.scanCount}</td>
+                    <td className="px-5 py-3.5 text-muted-foreground">
+                      {new Date(m.updated_at).toLocaleDateString("fr-FR")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </DashboardShell>

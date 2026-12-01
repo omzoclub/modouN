@@ -57,11 +57,16 @@ function ProsPage() {
         subtitle="Centralisez vos informations médicamenteuses, gérez vos contenus multilingues et générez automatiquement les QR codes associés à vos médicaments."
       >
         <div className="flex flex-wrap gap-3">
-          <Button size="lg" asChild>
-            <Link to="/contact">Créer un compte professionnel</Link>
+          <Button size="lg" variant="mint" className="rounded-full" asChild>
+            <Link to="/auth">Créer un compte professionnel</Link>
           </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link to="/contact">Se connecter</Link>
+          <Button
+            size="lg"
+            variant="ghost"
+            className="rounded-full border border-white/25 text-on-night hover:bg-white/10 hover:text-on-night"
+            asChild
+          >
+            <Link to="/auth">Se connecter</Link>
           </Button>
         </div>
       </PageHero>

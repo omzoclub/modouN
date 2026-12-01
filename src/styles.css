@@ -10,8 +10,13 @@
  */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope", "Inter", ui-sans-serif, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Legacy headings keep a heavy sans; editorial titles use font-serif. */
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  /* Patient-facing notice text: designed for low vision. */
+  --font-reading: "Atkinson Hyperlegible", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -61,11 +66,30 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --shadow-soft: 0 1px 2px oklch(0.35 0.09 254 / 0.06), 0 8px 24px oklch(0.35 0.09 254 / 0.07);
-  --shadow-lift: 0 2px 4px oklch(0.35 0.09 254 / 0.06), 0 18px 44px oklch(0.35 0.09 254 / 0.12);
+  /* SPIS brand */
+  --color-night: var(--night);
+  --color-night-soft: var(--night-soft);
+  --color-on-night: var(--on-night);
+  --color-on-night-muted: var(--on-night-muted);
+  --color-mint: var(--mint);
+  --color-emerald: var(--emerald);
+  --color-emerald-soft: var(--emerald-soft);
+  --color-emerald-ink: var(--emerald-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-garnet: var(--garnet);
+  --color-danger: var(--danger);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-indigo-ink: var(--indigo-ink);
 
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-float: float 6s ease-in-out infinite;
+  --shadow-soft: 0 1px 2px rgb(11 31 23 / 0.06), 0 12px 32px rgb(11 31 23 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(11 31 23 / 0.06), 0 24px 60px rgb(11 31 23 / 0.14);
+  --shadow-deep: 0 40px 90px rgb(0 0 0 / 0.45);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-scan: scan 3.6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
 }
 
 @keyframes fade-up {
@@ -89,87 +113,138 @@
   }
 }
 
+@keyframes scan {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 86%;
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(155 240 197 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgb(155 240 197 / 0);
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.5);
+  }
+}
+
+/*
+ * SPIS design system — "santé premium": night green, emerald, mint signal.
+ * Every text/background pair below meets WCAG 2.2 AA (4.5:1) or better.
+ */
 :root {
   --radius: 0.875rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.02 258);
-  --surface: oklch(0.976 0.004 250);
-  --surface-foreground: oklch(0.21 0.02 258);
+  --background: #ffffff;
+  --foreground: #0b1f17;
+  --surface: #f5f7f4;
+  --surface-foreground: #0b1f17;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 258);
+  --card: #ffffff;
+  --card-foreground: #0b1f17;
+  --popover: #ffffff;
+  --popover-foreground: #0b1f17;
 
-  --primary: oklch(0.45 0.14 254);
-  --primary-foreground: oklch(0.99 0.005 250);
+  --primary: #0e7a55; /* 5.3:1 with white */
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.963 0.008 250);
-  --secondary-foreground: oklch(0.32 0.06 256);
+  --secondary: #eef2ef;
+  --secondary-foreground: #0b1f17;
 
-  --muted: oklch(0.968 0.005 250);
-  --muted-foreground: oklch(0.53 0.025 256);
+  --muted: #eef2ef;
+  --muted-foreground: #4b5e55; /* 6.6:1 on white, 6.0:1 on surface */
 
-  --accent: oklch(0.62 0.13 160);
-  --accent-foreground: oklch(0.99 0.005 250);
+  --accent: #e3f5ec;
+  --accent-foreground: #095a3f;
 
-  --success: oklch(0.62 0.13 160);
-  --success-foreground: oklch(0.99 0.005 250);
-  --warning: oklch(0.75 0.15 75);
-  --warning-foreground: oklch(0.24 0.04 70);
+  --success: #0e7a55;
+  --success-foreground: #ffffff;
+  --warning: #f2a93b;
+  --warning-foreground: #4a2900;
 
-  --destructive: oklch(0.56 0.2 25);
-  --destructive-foreground: oklch(0.99 0.005 250);
+  --destructive: #b42318; /* 6.5:1 with white */
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.921 0.008 250);
-  --input: oklch(0.921 0.008 250);
-  --ring: oklch(0.45 0.14 254);
+  --border: #d9e2dd;
+  --input: #7d9188; /* 3.3:1 field borders (WCAG 1.4.11) */
+  --ring: #0e7a55;
 
-  --chart-1: oklch(0.45 0.14 254);
-  --chart-2: oklch(0.62 0.13 160);
-  --chart-3: oklch(0.66 0.11 232);
-  --chart-4: oklch(0.75 0.15 75);
-  --chart-5: oklch(0.55 0.08 288);
+  --chart-1: #0e7a55;
+  --chart-2: #7fc9a4;
+  --chart-3: #3b4fa0;
+  --chart-4: #f2a93b;
+  --chart-5: #8fa79b;
 
-  --sidebar: oklch(0.28 0.06 256);
-  --sidebar-foreground: oklch(0.93 0.01 250);
-  --sidebar-primary: oklch(0.62 0.13 160);
-  --sidebar-primary-foreground: oklch(0.99 0.005 250);
-  --sidebar-accent: oklch(0.34 0.06 256);
-  --sidebar-accent-foreground: oklch(0.98 0.005 250);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.62 0.13 160);
+  --night: #07160f;
+  --night-soft: #0f2a20;
+  --on-night: #ffffff;
+  --on-night-muted: #b9cbc2; /* 10:1 on night */
+  --mint: #9bf0c5;
+  --emerald: #16a06b;
+  --emerald-soft: #e3f5ec;
+  --emerald-ink: #095a3f;
+  --amber-soft: #fff4e0;
+  --amber-ink: #7a4300;
+  --garnet: #2a0a0b;
+  --danger: #e5484d;
+  --indigo-soft: #e9ecf8;
+  --indigo-ink: #26326b;
 
-  --gradient-hero: radial-gradient(
-      120% 80% at 85% 0%,
-      oklch(0.62 0.13 160 / 0.1) 0%,
-      transparent 60%
-    ),
-    radial-gradient(100% 70% at 10% 0%, oklch(0.45 0.14 254 / 0.12) 0%, transparent 60%);
-  --gradient-deep: linear-gradient(135deg, oklch(0.34 0.09 256) 0%, oklch(0.45 0.14 254) 100%);
+  --sidebar: #07160f;
+  --sidebar-foreground: #b9cbc2;
+  --sidebar-primary: #9bf0c5;
+  --sidebar-primary-foreground: #07160f;
+  --sidebar-accent: #15332a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #9bf0c5;
+
+  --gradient-hero:
+    radial-gradient(60% 70% at 80% 0%, rgb(22 160 107 / 0.42) 0%, transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(155 240 197 / 0.12) 0%, transparent 70%);
+  --gradient-deep: linear-gradient(160deg, #0f2a20 0%, #07160f 100%);
 }
 
 .dark {
-  --background: oklch(0.19 0.02 258);
-  --foreground: oklch(0.97 0.005 250);
-  --surface: oklch(0.23 0.025 258);
-  --surface-foreground: oklch(0.97 0.005 250);
-  --card: oklch(0.23 0.025 258);
-  --card-foreground: oklch(0.97 0.005 250);
-  --popover: oklch(0.23 0.025 258);
-  --popover-foreground: oklch(0.97 0.005 250);
-  --primary: oklch(0.68 0.13 250);
-  --primary-foreground: oklch(0.17 0.03 258);
-  --secondary: oklch(0.28 0.03 258);
-  --secondary-foreground: oklch(0.97 0.005 250);
-  --muted: oklch(0.28 0.03 258);
-  --muted-foreground: oklch(0.72 0.02 254);
-  --accent: oklch(0.68 0.13 162);
-  --accent-foreground: oklch(0.17 0.03 258);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.68 0.13 250);
+  --background: #07160f;
+  --foreground: #f2f6f4;
+  --surface: #0c1f17;
+  --surface-foreground: #f2f6f4;
+  --card: #0f2a20;
+  --card-foreground: #f2f6f4;
+  --popover: #0f2a20;
+  --popover-foreground: #f2f6f4;
+  --primary: #9bf0c5;
+  --primary-foreground: #07160f;
+  --secondary: #15332a;
+  --secondary-foreground: #f2f6f4;
+  --muted: #15332a;
+  --muted-foreground: #b9cbc2;
+  --accent: #15332a;
+  --accent-foreground: #9bf0c5;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.2);
+  --ring: #9bf0c5;
 }
 
 @layer base {
@@ -190,6 +265,33 @@
   h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.11). */
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  .on-night :focus-visible,
+  .on-night:focus-visible {
+    outline-color: var(--mint);
+  }
+
+  /* Respect the system "reduce motion" setting (WCAG 2.3.3). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -204,6 +306,44 @@
 @utility container-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 76rem;
+  max-width: 77.5rem;
   padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility bg-night-glow {
+  background-color: var(--night);
+  background-image: var(--gradient-hero);
+}
+
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(155 240 197 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(155 240 197 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility sr-only-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  &:focus {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    width: auto;
+    height: auto;
+    clip: auto;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--night);
+    color: #ffffff;
+    font-weight: 600;
+  }
 }

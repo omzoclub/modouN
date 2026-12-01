@@ -18,16 +18,31 @@ export const medicineFields = z.object({
   image_url: z.string().max(400).nullable().default(null),
 });
 
+function httpsUrl(label: string) {
+  return z
+    .string()
+    .trim()
+    .max(600)
+    .url(`${label} doit être une adresse web valide`)
+    .refine((u) => u.startsWith("https://"), `${label} doit être une adresse https://`)
+    .nullable()
+    .default(null);
+}
+
+const dose = z.number().int().min(0).max(6).nullable().default(null);
+
 export const noticeFields = z.object({
   medicineId: z.string().uuid(),
   language: z.enum(["fr", "wo", "en"]),
-  video_url: z
-    .string()
-    .max(600)
-    .url()
-    .refine((u) => u.startsWith("https://"), "La vidéo doit être une adresse https://")
-    .nullable()
-    .default(null),
+  video_url: httpsUrl("La vidéo"),
+  audio_url: httpsUrl("L'audio"),
+  dose_morning: dose,
+  dose_noon: dose,
+  dose_evening: dose,
+  dose_unit: z.string().trim().max(60).default(""),
+  min_interval_hours: z.number().int().min(1).max(48).nullable().default(null),
+  max_per_day: z.number().int().min(1).max(24).nullable().default(null),
+  intake_note: z.string().trim().max(300).default(""),
   description: z.string().max(4000).default(""),
   indications: z.string().max(4000).default(""),
   usage: z.string().max(4000).default(""),

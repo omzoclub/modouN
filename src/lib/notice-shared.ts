@@ -30,6 +30,14 @@ export type NoticeRow = {
   side_effects: string;
   storage: string;
   is_published: boolean;
+  audio_url: string | null;
+  dose_morning: number | null;
+  dose_noon: number | null;
+  dose_evening: number | null;
+  dose_unit: string;
+  min_interval_hours: number | null;
+  max_per_day: number | null;
+  intake_note: string;
 };
 
 export type MedicineRow = {
@@ -75,5 +83,35 @@ export function emptyNotice(language: LangCode): NoticeRow {
     side_effects: "",
     storage: "",
     is_published: false,
+    audio_url: null,
+    dose_morning: null,
+    dose_noon: null,
+    dose_evening: null,
+    dose_unit: "",
+    min_interval_hours: null,
+    max_per_day: null,
+    intake_note: "",
   };
 }
+
+/** True when the notice has at least one structured dose to draw. */
+export function hasStructuredPosology(
+  n: Pick<NoticeRow, "dose_morning" | "dose_noon" | "dose_evening">,
+) {
+  return [n.dose_morning, n.dose_noon, n.dose_evening].some((d) => typeof d === "number" && d > 0);
+}
+
+/** Splits a free-text list (one item per line or per "; ") into short items. */
+export function toItems(text: string) {
+  return text
+    .split(/\n|;\s+|•/)
+    .map((t) => t.replace(/^[\s\-–•*]+/, "").trim())
+    .filter(Boolean);
+}
+
+/** Native names: each language is named in its own language. */
+export const LANGUAGE_NATIVE: Record<LangCode, { label: string; html: string }> = {
+  fr: { label: "Français", html: "fr" },
+  wo: { label: "Wolof", html: "wo" },
+  en: { label: "English", html: "en" },
+};

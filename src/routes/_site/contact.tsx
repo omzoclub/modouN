@@ -74,14 +74,15 @@ function ContactPage() {
       />
 
       <section className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_380px]">
-        <form onSubmit={onSubmit} className="rounded-3xl border border-border bg-card p-8 shadow-soft">
+        <form
+          onSubmit={onSubmit}
+          className="rounded-3xl border border-border bg-card p-8 shadow-soft"
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="name">Nom complet</Label>
               <Input id="name" name="name" maxLength={100} placeholder="Votre nom" />
-              {errors["name"] ? (
-                <p className="text-xs text-destructive">{errors["name"]}</p>
-              ) : null}
+              {errors["name"] ? <p className="text-xs text-destructive">{errors["name"]}</p> : null}
             </div>
             <div className="grid gap-2">
               <Label htmlFor="organization">Organisation</Label>
@@ -129,7 +130,7 @@ function ContactPage() {
           </div>
           <div className="rounded-2xl border border-border bg-surface p-6">
             <div className="flex items-center gap-3">
-              <MapPin className="size-5 text-accent" />
+              <MapPin className="size-5 text-primary" />
               <h2 className="font-bold">Sénégal</h2>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">

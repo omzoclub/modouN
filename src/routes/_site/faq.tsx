@@ -58,14 +58,17 @@ function FaqPage() {
   return (
     <>
       <PageHero eyebrow="FAQ" title="Questions fréquentes" />
-      <section className="container-page py-16">
+      <section aria-labelledby="faq-liste" className="container-page py-16">
+        <h2 id="faq-liste" className="sr-only">
+          Liste des questions
+        </h2>
         <Accordion type="single" collapsible className="mx-auto max-w-3xl">
           {FAQ.map((item, i) => (
             <AccordionItem key={item.q} value={`item-${i}`}>
-              <AccordionTrigger className="text-left text-base font-semibold">
+              <AccordionTrigger className="min-h-14 text-left text-base font-semibold">
                 {item.q}
               </AccordionTrigger>
-              <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+              <AccordionContent className="text-base leading-relaxed text-muted-foreground">
                 {item.a}
               </AccordionContent>
             </AccordionItem>
